@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-architecture"
 summary: "Overview arsitektur serverless untuk sistem lisensi AD Skin Tool, dari pengalaman customer hingga integrasi Freemius dan AWS."
 description: "Arsitektur lisensi AD Skin Tool di Autodesk Maya, mencakup trial, full license, akses offline, Freemius, AWS dan pemisahan environment Development dan Production."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-02T23:33:39+11:00
+lastmod: 2026-12-02T23:50:01+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -15,42 +15,93 @@ ShowPostNavLinks: false
 ---
 
 <style>
+.post-content h2 { font-size: calc(32px + 1pt); }
+.post-content h3 { font-size: calc(24px + 1pt); }
+.post-content h4 { font-size: calc(16px + 1pt); }
 .post-content details.architecture-diagram {
   margin: 20px 0;
   border: 1px solid var(--border);
-  padding: 10px;
+  padding: 12px;
   border-radius: 8px;
 }
 .post-content details.architecture-diagram > summary {
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--primary);
   font-weight: normal;
   line-height: 1.5;
 }
 .post-content details.architecture-diagram > summary em { font-weight: normal; }
-.post-content .mermaid {
-  margin: 12px 0;
+.post-content .architecture-svg-wrap {
   overflow-x: auto;
-  justify-content: center;
-  --m-edge: var(--secondary);
-  --m-node-bg: var(--entry);
-  --m-text: var(--primary);
+  margin: 16px 0 2px;
 }
-.post-content .mermaid svg { max-width: 100%; height: auto; }
-.post-content .mermaid .node rect,
-.post-content .mermaid .node polygon,
-.post-content .mermaid .node circle,
-.post-content .mermaid .node path { fill: var(--entry) !important; stroke: var(--secondary) !important; }
-.post-content .mermaid .cluster rect { fill: var(--theme) !important; stroke: var(--border) !important; }
-.post-content .mermaid .label,
-.post-content .mermaid .nodeLabel,
-.post-content .mermaid .edgeLabel,
-.post-content .mermaid .cluster-label { color: var(--primary) !important; }
-.post-content .mermaid text { fill: var(--primary) !important; }
-.post-content .mermaid .edgeLabel,
-.post-content .mermaid .edgeLabel span,
-.post-content .mermaid .edgeLabel rect { background-color: var(--theme) !important; fill: var(--theme) !important; }
+.post-content .architecture-svg {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  min-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  color: var(--primary);
+  --ad-blue: #326cb4;
+  --ad-green: #19735f;
+  --ad-orange: #a86616;
+  --ad-red: #b14545;
+  --ad-purple: #8061b2;
+  --ad-pink: #a34482;
+}
+[data-theme="dark"] .post-content .architecture-svg,
+.dark .post-content .architecture-svg {
+  --ad-blue: #75a9ed;
+  --ad-green: #55b69d;
+  --ad-orange: #e9a448;
+  --ad-red: #ed8989;
+  --ad-purple: #b9a0ec;
+  --ad-pink: #e29bc8;
+}
+.post-content .architecture-svg .ad-neutral { --ad-accent: var(--secondary); }
+.post-content .architecture-svg .ad-blue { --ad-accent: var(--ad-blue); }
+.post-content .architecture-svg .ad-green { --ad-accent: var(--ad-green); }
+.post-content .architecture-svg .ad-orange { --ad-accent: var(--ad-orange); }
+.post-content .architecture-svg .ad-red { --ad-accent: var(--ad-red); }
+.post-content .architecture-svg .ad-purple { --ad-accent: var(--ad-purple); }
+.post-content .architecture-svg .ad-pink { --ad-accent: var(--ad-pink); }
+.post-content .architecture-svg text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 16px;
+}
+.post-content .architecture-svg .ad-small { font-size: 13px; }
+.post-content .architecture-svg .ad-bold { font-weight: 650; }
+.post-content .architecture-svg .ad-title {
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--ad-accent, currentColor);
+}
+.post-content .architecture-svg g .ad-bold { fill: var(--ad-accent, currentColor); }
+.post-content .architecture-svg .ad-node,
+.post-content .architecture-svg .ad-group {
+  fill: var(--ad-accent, currentColor);
+  fill-opacity: .055;
+  stroke: var(--ad-accent, currentColor);
+  stroke-width: 1.3;
+  stroke-opacity: .75;
+}
+.post-content .architecture-svg .ad-group { fill-opacity: .035; stroke-width: 1.5; }
+.post-content .architecture-svg .ad-solid { fill: var(--ad-accent); fill-opacity: .92; }
+.post-content .architecture-svg .ad-on-solid { fill: #fff; font-size: 15px; font-weight: 650; }
+[data-theme="dark"] .post-content .architecture-svg .ad-on-solid,
+.dark .post-content .architecture-svg .ad-on-solid { fill: #17211e; }
+.post-content .architecture-svg .ad-edge {
+  stroke: var(--ad-accent, currentColor);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.post-content .architecture-svg .ad-dash { stroke-dasharray: 6 5; }
+.post-content .architecture-svg .ad-tip { fill: var(--ad-accent, currentColor); stroke: none; }
 </style>
 
 ## Overview
@@ -75,20 +126,7 @@ Pemisahan tanggung jawab ini menjadi dasar dalam menentukan cloud architecture y
 
 <details class="architecture-diagram" open>
 <summary><strong>Application Responsibility</strong> - <em>Separation of Concerns antara local application dan cloud backend.</em></summary>
-<div class="mermaid">
-flowchart TD;
- subgraph LOCAL["Local Application · Autodesk Maya / AD Skin Tool"];
- direction TB;
- L["Skin Weight Editing · Smoothing&lt;br/&gt;Mirror &amp; Transfer"];
- V["Local License Verification"];
- end;
- subgraph CLOUD["Cloud Backend · AWS"];
- direction TB;
- A["Purchase Registration · Free Trial&lt;br/&gt;License Activation · License Check &amp; Deactivation"];
- end;
- V --&gt;|Licensing request| A;
- A --&gt;|Response| V;
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 433" role="img" aria-label="Application Responsibility"><title>Application Responsibility</title><desc>Local skin weighting and license verification communicate with AWS for licensing requests.</desc><rect x="12" y="12" width="736" height="176" rx="12" class="ad-blue ad-group"/><g class="ad-blue"><text x="30" y="38" class="ad-title" text-anchor="start">Local Application</text></g><text x="730" y="38" class="ad-small" text-anchor="end">Autodesk Maya / AD Skin Tool</text><rect x="32" y="62" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="200.5" y="89" class="ad-bold" text-anchor="middle">Skin Weight Editing</text><rect x="391" y="62" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="559.5" y="89" class="ad-bold" text-anchor="middle">Smoothing</text><rect x="32" y="118" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="200.5" y="145" class="ad-bold" text-anchor="middle">Mirror &amp; Transfer</text><rect x="391" y="118" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="559.5" y="145" class="ad-bold" text-anchor="middle">Local License Verification</text><g class="ad-blue"><polyline points="330,188 330,245" class="ad-edge"/><path d="M 330 245 L 334 236 L 326 236 Z" class="ad-tip"/></g><text x="313" y="217" class="ad-small" text-anchor="end">Licensing request</text><g class="ad-green"><polyline points="430,245 430,188" class="ad-edge"/><path d="M 430 188 L 426 197 L 434 197 Z" class="ad-tip"/></g><text x="447" y="226" class="ad-small" text-anchor="start">Response</text><rect x="12" y="245" width="736" height="176" rx="12" class="ad-orange ad-group"/><g class="ad-orange"><text x="30" y="271" class="ad-title" text-anchor="start">Cloud Backend</text></g><text x="730" y="271" class="ad-small" text-anchor="end">Amazon Web Services</text><rect x="32" y="295" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="200.5" y="322" class="ad-bold" text-anchor="middle">Purchase Registration</text><rect x="391" y="295" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="559.5" y="322" class="ad-bold" text-anchor="middle">Free Trial</text><rect x="32" y="351" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="200.5" y="378" class="ad-bold" text-anchor="middle">License Activation</text><rect x="391" y="351" width="337" height="44" rx="9" class="ad-neutral ad-node"/><text x="559.5" y="378" class="ad-bold" text-anchor="middle">License Check &amp; Deactivation</text></svg></div>
 </details>
 
 ### User Experience & Licensing Policy
@@ -113,20 +151,7 @@ Satu lisensi dapat digunakan maksimal untuk dua perangkat aktif. Jika customer i
 
 <details class="architecture-diagram" open>
 <summary><strong>AD Skin Tool Licensing Journey</strong> - <em>Alur penggunaan AD Skin Tool dari perspektif customer.</em></summary>
-<div class="mermaid">
-flowchart TD;
- O["Open AD Skin Tool"] --&gt; T["Free Trial"];
- O --&gt; F["Full License"];
- T --&gt; S["Start 48-Hour Trial"];
- S --&gt; U["Full Feature Access · 48 hours"];
- U --&gt; X["Trial Expired"];
- X --&gt; B["Buy License"];
- F --&gt; B;
- B --&gt; C["Freemius Checkout"];
- C --&gt; K["Receive license key via email"];
- K --&gt; A["Activate License · Max. 2 active devices"];
- A --&gt; P["Full Feature Access"];
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 495" role="img" aria-label="AD Skin Tool Licensing Journey"><title>AD Skin Tool Licensing Journey</title><desc>Free Trial and Full License purchase and activation routes.</desc><rect x="240" y="12" width="280" height="54" rx="9" class="ad-neutral ad-node"/><text x="380" y="44" class="ad-bold" text-anchor="middle">Open AD Skin Tool</text><g class="ad-blue"><polyline points="380,66 380,86 185,86 185,107" class="ad-edge"/><path d="M 185 107 L 189 98 L 181 98 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="380,86 575,86 575,107" class="ad-edge"/><path d="M 575 107 L 579 98 L 571 98 Z" class="ad-tip"/></g><rect x="12" y="107" width="346" height="330" rx="12" class="ad-blue ad-group"/><g class="ad-blue"><text x="30" y="133" class="ad-title" text-anchor="start">Free Trial</text></g><rect x="402" y="107" width="346" height="330" rx="12" class="ad-green ad-group"/><g class="ad-green"><text x="420" y="133" class="ad-title" text-anchor="start">Full License</text></g><rect x="34" y="151" width="302" height="52" rx="9" class="ad-blue ad-node"/><text x="185" y="182" class="ad-bold" text-anchor="middle">Start 48-Hour Trial</text><rect x="34" y="228" width="302" height="64" rx="9" class="ad-blue ad-node"/><text x="185" y="255" class="ad-bold" text-anchor="middle">Full Feature Access</text><text x="185" y="275" class="ad-small" text-anchor="middle">48 hours</text><rect x="34" y="317" width="302" height="54" rx="9" class="ad-red ad-node"/><text x="185" y="349" class="ad-bold" text-anchor="middle">Trial Expired</text><g class="ad-blue"><polyline points="185,203 185,228" class="ad-edge"/><path d="M 185 228 L 189 219 L 181 219 Z" class="ad-tip"/></g><g class="ad-blue"><polyline points="185,292 185,317" class="ad-edge"/><path d="M 185 317 L 189 308 L 181 308 Z" class="ad-tip"/></g><rect x="424" y="151" width="302" height="52" rx="9" class="ad-green ad-node"/><text x="575" y="182" class="ad-bold" text-anchor="middle">Buy License</text><rect x="424" y="222" width="302" height="64" rx="9" class="ad-blue ad-node"/><text x="575" y="249" class="ad-bold" text-anchor="middle">Freemius Checkout</text><text x="575" y="269" class="ad-small" text-anchor="middle">Receive license key via email</text><rect x="424" y="305" width="302" height="64" rx="9" class="ad-green ad-node"/><text x="575" y="332" class="ad-bold" text-anchor="middle">Activate License</text><text x="575" y="352" class="ad-small" text-anchor="middle">Maximum 2 active devices</text><rect x="424" y="388" width="302" height="34" rx="9" class="ad-green ad-node"/><text x="575" y="410" class="ad-bold" text-anchor="middle">Full Feature Access</text><g class="ad-green"><polyline points="575,203 575,222" class="ad-edge"/><path d="M 575 222 L 579 213 L 571 213 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="575,286 575,305" class="ad-edge"/><path d="M 575 305 L 579 296 L 571 296 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="575,369 575,388" class="ad-edge"/><path d="M 575 388 L 579 379 L 571 379 Z" class="ad-tip"/></g><g class="ad-neutral"><polyline points="185,371 185,464 575,464 575,437" class="ad-edge ad-dash"/></g><text x="380" y="482" class="ad-small" text-anchor="middle">After trial expires, customer can purchase a Full License.</text></svg></div>
 </details>
 
 #### Online & Offline Access
@@ -143,18 +168,7 @@ Pendekatan ini bertujuan menjaga keseimbangan antara kenyamanan customer dalam m
 
 <details class="architecture-diagram" open>
 <summary><strong>License Validation Lifecycle</strong> - <em>Siklus validasi lisensi dan toleransi terhadap gangguan koneksi.</em></summary>
-<div class="mermaid">
-flowchart TD;
- A["Day 0 · Activation or successful validation"] --&gt; B["Local license access"];
- B --&gt; C["Day 7 · Online validation due"];
- C --&gt; D{"Validation when tool is used"};
- D --&gt;|Successful| A;
- D --&gt;|Temporary service failure| E["Offline Grace · Until Day 30"];
- E --&gt;|Retry succeeds| A;
- E --&gt;|Hard expiry reached| F["Online validation required"];
- F --&gt;|Successful| A;
- D --&gt;|License rejected| G["Protected features locked"];
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 396" role="img" aria-label="License Validation Lifecycle"><title>License Validation Lifecycle</title><desc>Day 7 validation is client-triggered; temporary failures allow access up to day 30 with a valid entitlement.</desc><text x="30" y="28" class="ad-bold" text-anchor="start">Day 0</text><text x="193" y="28" class="ad-bold" text-anchor="middle">Day 7</text><text x="730" y="28" class="ad-bold" text-anchor="end">Day 30</text><text x="30" y="50" class="ad-small" text-anchor="start">Activation</text><text x="193" y="50" class="ad-small" text-anchor="middle">Check due</text><g class="ad-red"><text x="730" y="50" class="ad-small" text-anchor="end">Hard expiry</text></g><rect x="30" y="66" width="163" height="48" rx="6" class="ad-green ad-solid"/><rect x="193" y="66" width="537" height="48" rx="6" class="ad-orange ad-solid"/><text x="111" y="95" class="ad-on-solid" text-anchor="middle">Active</text><text x="461" y="95" class="ad-on-solid" text-anchor="middle">Offline Grace (if temporarily unavailable)</text><g class="ad-green"><polyline points="193,114 193,157" class="ad-edge"/><path d="M 193 157 L 197 148 L 189 148 Z" class="ad-tip"/></g><rect x="42" y="157" width="302" height="64" rx="9" class="ad-green ad-node"/><text x="193" y="184" class="ad-bold" text-anchor="middle">Successful online validation</text><text x="193" y="204" class="ad-small" text-anchor="middle">Restart 7-day and 30-day periods</text><g class="ad-green"><polyline points="42,189 15,189 15,90 30,90" class="ad-edge"/><path d="M 30 90 L 21 86 L 21 94 Z" class="ad-tip"/></g><g class="ad-red"><polyline points="730,114 730,189 712,189" class="ad-edge"/><path d="M 712 189 L 721 193 L 721 185 Z" class="ad-tip"/></g><rect x="404" y="157" width="308" height="64" rx="9" class="ad-red ad-node"/><text x="558" y="184" class="ad-bold" text-anchor="middle">Hard expiry reached</text><text x="558" y="204" class="ad-small" text-anchor="middle">Online validation required</text><rect x="12" y="248" width="736" height="136" rx="12" class="ad-neutral ad-group"/><g class="ad-neutral"><text x="30" y="274" class="ad-title" text-anchor="start">Validation outcomes</text></g><g class="ad-green"><text x="32" y="302" class="ad-bold" text-anchor="start">Internet available</text></g><text x="32" y="327" class="ad-small" text-anchor="start">Valid license: refresh local access.</text><g class="ad-orange"><text x="400" y="302" class="ad-bold" text-anchor="start">Temporary failure</text></g><text x="400" y="327" class="ad-small" text-anchor="start">Retry while local license remains valid.</text><text x="32" y="364" class="ad-small" text-anchor="start">Authoritative license rejection locks protected features.</text></svg></div>
 </details>
 
 Untuk detail penggunaan dari perspektif customer, dokumentasi licensing tersedia di:
@@ -201,31 +215,14 @@ Dengan pendekatan ini, Freemius bertanggung jawab terhadap transaksi penjualan d
 
 <details class="architecture-diagram" open>
 <summary><strong>Commerce &amp; Licensing Responsibility</strong> - <em>Pembagian tanggung jawab Freemius sebagai commerce platform dan AWS sebagai licensing backend.</em></summary>
-<div class="mermaid">
-flowchart LR;
- F["Freemius · Commerce&lt;br/&gt;Checkout · Payment Processing&lt;br/&gt;Sales Tax · License Key Delivery&lt;br/&gt;Coupons &amp; Discounts"];
- A["AWS · Licensing Backend&lt;br/&gt;Purchase Registration · Free Trial&lt;br/&gt;Device Activation · License Check&lt;br/&gt;Offline Access"];
- F --&gt;|Purchase Information · Webhook| A;
- A --&gt;|License API| F;
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 361" role="img" aria-label="Commerce &amp; Licensing Responsibility"><title>Commerce &amp; Licensing Responsibility</title><desc>Freemius handles commerce, while AWS manages licensing; webhook and API exchange purchase information.</desc><rect x="12" y="12" width="346" height="251" rx="12" class="ad-blue ad-group"/><g class="ad-blue"><text x="30" y="38" class="ad-title" text-anchor="start">Freemius</text></g><text x="340" y="38" class="ad-small" text-anchor="end">Commerce</text><rect x="402" y="12" width="346" height="251" rx="12" class="ad-orange ad-group"/><g class="ad-orange"><text x="420" y="38" class="ad-title" text-anchor="start">AWS</text></g><text x="730" y="38" class="ad-small" text-anchor="end">Licensing Backend</text><g class="ad-blue"><circle cx="40" cy="66" r="4" class="ad-tip"/></g><text x="55" y="71" class="" text-anchor="start">Checkout</text><g class="ad-orange"><circle cx="430" cy="66" r="4" class="ad-tip"/></g><text x="445" y="71" class="" text-anchor="start">Purchase Registration</text><g class="ad-blue"><circle cx="40" cy="104" r="4" class="ad-tip"/></g><text x="55" y="109" class="" text-anchor="start">Payment Processing</text><g class="ad-orange"><circle cx="430" cy="104" r="4" class="ad-tip"/></g><text x="445" y="109" class="" text-anchor="start">Free Trial</text><g class="ad-blue"><circle cx="40" cy="142" r="4" class="ad-tip"/></g><text x="55" y="147" class="" text-anchor="start">Sales Tax</text><g class="ad-orange"><circle cx="430" cy="142" r="4" class="ad-tip"/></g><text x="445" y="147" class="" text-anchor="start">Device Activation</text><g class="ad-blue"><circle cx="40" cy="180" r="4" class="ad-tip"/></g><text x="55" y="185" class="" text-anchor="start">License Key Delivery</text><g class="ad-orange"><circle cx="430" cy="180" r="4" class="ad-tip"/></g><text x="445" y="185" class="" text-anchor="start">License Check</text><g class="ad-blue"><circle cx="40" cy="218" r="4" class="ad-tip"/></g><text x="55" y="223" class="" text-anchor="start">Coupons &amp; Discounts</text><g class="ad-orange"><circle cx="430" cy="218" r="4" class="ad-tip"/></g><text x="445" y="223" class="" text-anchor="start">Offline Access</text><g class="ad-blue"><polyline points="185,263 185,302 575,302 575,263" class="ad-edge"/><path d="M 575 263 L 571 272 L 579 272 Z" class="ad-tip"/></g><text x="380" y="292" class="ad-small" text-anchor="middle">Purchase Information · Webhook</text><g class="ad-neutral"><polyline points="635,263 635,346 125,346 125,263" class="ad-edge ad-dash"/><path d="M 125 263 L 121 272 L 129 272 Z" class="ad-tip"/></g><text x="380" y="338" class="ad-small" text-anchor="middle">License API</text></svg></div>
 </details>
 
 Konsekuensinya, saya perlu memastikan informasi pembelian di Freemius dan status lisensi di AWS tetap selaras. Saya juga bertanggung jawab terhadap keamanan, reliability dan maintenance licensing backend tersebut.
 
 <details class="architecture-diagram" open>
 <summary><strong>From Purchase to License Activation</strong> - <em>Hubungan antara transaksi pembelian, pencatatan lisensi dan aktivasi AD Skin Tool. Alur konseptual, bukan urutan waktu delivery yang dijamin.</em></summary>
-<div class="mermaid">
-flowchart TD;
- C["Customer · AD Skin Tool in Maya"];
- F["Freemius · Checkout&lt;br/&gt;Payment successful"];
- A["AWS · Register purchase&lt;br/&gt;Verify license &amp; device"];
- C --&gt;|Buy License| F;
- F --&gt;|License key via email| C;
- F --&gt;|Purchase webhook| A;
- A --&gt;|Retrieve license via API| F;
- C --&gt;|Activate License| A;
- A --&gt;|Verified license access| C;
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 363" role="img" aria-label="From Purchase to License Activation"><title>From Purchase to License Activation</title><desc>Freemius payment and key delivery, AWS purchase registration and license activation.</desc><rect x="238" y="12" width="284" height="66" rx="9" class="ad-green ad-node"/><text x="380" y="40" class="ad-bold" text-anchor="middle">Customer</text><text x="380" y="60" class="ad-small" text-anchor="middle">AD Skin Tool in Maya</text><rect x="12" y="190" width="312" height="135" rx="12" class="ad-blue ad-group"/><g class="ad-blue"><text x="30" y="216" class="ad-title" text-anchor="start">Freemius</text></g><text x="168" y="243" class="" text-anchor="middle">Checkout</text><text x="168" y="267" class="ad-bold" text-anchor="middle">Payment successful</text><text x="168" y="291" class="ad-small" text-anchor="middle">License Key Delivery</text><rect x="436" y="190" width="312" height="135" rx="12" class="ad-orange ad-group"/><g class="ad-orange"><text x="454" y="216" class="ad-title" text-anchor="start">AWS</text></g><text x="592" y="243" class="" text-anchor="middle">Register purchase</text><text x="592" y="267" class="" text-anchor="middle">Verify license &amp; device</text><text x="592" y="291" class="ad-bold" text-anchor="middle">Grant access</text><g class="ad-blue"><polyline points="292,78 292,102 198,102 198,190" class="ad-edge"/><path d="M 198 190 L 202 181 L 194 181 Z" class="ad-tip"/></g><text x="210" y="94" class="ad-small" text-anchor="middle">1. Buy License</text><g class="ad-green"><polyline points="80,190 80,45 238,45" class="ad-edge"/><path d="M 238 45 L 229 41 L 229 49 Z" class="ad-tip"/></g><text x="92" y="127" class="ad-small" text-anchor="start">2. Key via email</text><g class="ad-blue"><polyline points="324,231 436,231" class="ad-edge"/><path d="M 436 231 L 427 227 L 427 235 Z" class="ad-tip"/></g><text x="380" y="218" class="ad-small" text-anchor="middle">3. Webhook</text><g class="ad-blue"><polyline points="436,292 324,292" class="ad-edge ad-dash"/><path d="M 324 292 L 333 296 L 333 288 Z" class="ad-tip"/></g><text x="380" y="281" class="ad-small" text-anchor="middle">License API</text><g class="ad-orange"><polyline points="468,78 468,102 562,102 562,190" class="ad-edge"/><path d="M 562 190 L 566 181 L 558 181 Z" class="ad-tip"/></g><text x="550" y="94" class="ad-small" text-anchor="middle">4. Activate License</text><g class="ad-green"><polyline points="680,190 680,45 522,45" class="ad-edge"/><path d="M 522 45 L 531 49 L 531 41 Z" class="ad-tip"/></g><text x="668" y="127" class="ad-small" text-anchor="end">5. Verified access</text><text x="380" y="351" class="ad-small" text-anchor="middle">Conceptual flow, not a guaranteed delivery sequence.</text></svg></div>
 </details>
 
 Untuk memenuhi kebutuhan ini, saya memilih pendekatan serverless architecture agar backend dapat melayani request ketika dibutuhkan tanpa harus menjalankan dan mengelola application server secara terus-menerus.
@@ -250,33 +247,7 @@ Setiap AWS service memiliki tanggung jawab yang berbeda, tetapi saling mendukung
 
 <details class="architecture-diagram" open>
 <summary><strong>Overall System Architecture</strong> - <em>High-level architecture AD Skin Tool untuk satu environment.</em></summary>
-<div class="mermaid">
-flowchart TD;
- F["Freemius · Hosted Checkout&lt;br/&gt;License Key Delivery"];
- M["Maya Client · AD Skin Tool&lt;br/&gt;Background Worker · Local License Verification"];
- M --&gt;|Buy License| F;
- subgraph AWS["AWS Cloud · Sydney · ap-southeast-2"];
- direction TB;
- G["Amazon API Gateway · HTTP API"];
- L["AWS Lambda · Python licensing logic"];
- D["Amazon DynamoDB · Licensing data"];
- S["SSM Parameter Store · Secure parameters"];
- K["AWS KMS · Digital signing"];
- I["IAM Role · Access permissions"];
- W["Amazon CloudWatch · Logs, Metrics, Alarms"];
- G &lt;--&gt; L;
- L &lt;--&gt; D;
- L &lt;--&gt; S;
- L &lt;--&gt; K;
- I -.-&gt;|Permissions| L;
- G -.-&gt; W;
- L -.-&gt; W;
- end;
- F &lt;--&gt;|Webhook / acknowledgment| G;
- M &lt;--&gt;|Licensing API| G;
- L &lt;--&gt;|Freemius License API| F;
- CDK["AWS CDK / CloudFormation · Infrastructure as Code"] -.-&gt; AWS;
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 649" role="img" aria-label="Overall System Architecture"><title>Overall System Architecture</title><desc>One AWS environment: API Gateway routes licensing requests to Lambda, which uses DynamoDB, SSM, KMS, IAM permissions and CloudWatch monitoring.</desc><rect x="20" y="12" width="310" height="85" rx="9" class="ad-blue ad-node"/><text x="175" y="39.5" class="ad-bold" text-anchor="middle">Freemius</text><text x="175" y="59.5" class="ad-small" text-anchor="middle">Hosted Checkout</text><text x="175" y="79.5" class="ad-small" text-anchor="middle">License Key Delivery</text><rect x="430" y="12" width="310" height="85" rx="9" class="ad-green ad-node"/><text x="585" y="39.5" class="ad-bold" text-anchor="middle">Maya Client</text><text x="585" y="59.5" class="ad-small" text-anchor="middle">AD Skin Tool · Background Worker</text><text x="585" y="79.5" class="ad-small" text-anchor="middle">Local License Verification</text><g class="ad-neutral"><polyline points="430,40 330,40" class="ad-edge"/><path d="M 330 40 L 339 44 L 339 36 Z" class="ad-tip"/></g><text x="380" y="30" class="ad-small" text-anchor="middle">Buy</text><rect x="12" y="147" width="736" height="490" rx="12" class="ad-orange ad-group"/><g class="ad-orange"><text x="30" y="173" class="ad-title" text-anchor="start">AWS Cloud</text></g><text x="730" y="173" class="ad-small" text-anchor="end">Sydney · ap-southeast-2</text><g class="ad-blue"><polyline points="175,97 175,119 310,119 310,205" class="ad-edge"/><path d="M 310 205 L 314 196 L 306 196 Z" class="ad-tip"/><path d="M 175 97 L 171 106 L 179 106 Z" class="ad-tip"/></g><text x="164" y="139" class="ad-small" text-anchor="middle">Webhook / ACK</text><g class="ad-green"><polyline points="585,97 585,119 450,119 450,205" class="ad-edge"/><path d="M 450 205 L 454 196 L 446 196 Z" class="ad-tip"/><path d="M 585 97 L 581 106 L 589 106 Z" class="ad-tip"/></g><text x="596" y="139" class="ad-small" text-anchor="middle">Licensing API</text><rect x="235" y="205" width="290" height="62" rx="9" class="ad-purple ad-node"/><text x="380" y="231" class="ad-bold" text-anchor="middle">Amazon API Gateway</text><text x="380" y="251" class="ad-small" text-anchor="middle">HTTP API · Routing</text><g class="ad-neutral"><polyline points="380,267 380,309" class="ad-edge"/><path d="M 380 309 L 384 300 L 376 300 Z" class="ad-tip"/><path d="M 380 267 L 376 276 L 384 276 Z" class="ad-tip"/></g><rect x="235" y="309" width="290" height="72" rx="9" class="ad-orange ad-node"/><text x="380" y="330" class="ad-bold" text-anchor="middle">AWS Lambda</text><text x="380" y="350" class="ad-small" text-anchor="middle">Python licensing logic</text><text x="380" y="370" class="ad-small" text-anchor="middle">Request processing</text><rect x="565" y="317" width="165" height="56" rx="9" class="ad-red ad-node"/><text x="647.5" y="340" class="ad-bold" text-anchor="middle">IAM Role</text><text x="647.5" y="360" class="ad-small" text-anchor="middle">Access permissions</text><g class="ad-red"><polyline points="565,345 525,345" class="ad-edge ad-dash"/><path d="M 525 345 L 534 349 L 534 341 Z" class="ad-tip"/></g><g class="ad-blue"><polyline points="235,330 82,330 82,97" class="ad-edge ad-dash"/><path d="M 82 97 L 78 106 L 86 106 Z" class="ad-tip"/><path d="M 235 330 L 226 326 L 226 334 Z" class="ad-tip"/></g><text x="93" y="288" class="ad-small" text-anchor="start">Freemius</text><text x="93" y="307" class="ad-small" text-anchor="start">License API</text><g class="ad-neutral"><polyline points="380,381 380,411 140,411 140,441" class="ad-edge"/><path d="M 140 441 L 144 432 L 136 432 Z" class="ad-tip"/><path d="M 380 381 L 376 390 L 384 390 Z" class="ad-tip"/></g><rect x="30" y="441" width="220" height="62" rx="9" class="ad-blue ad-node"/><text x="140" y="467" class="ad-bold" text-anchor="middle">DynamoDB</text><text x="140" y="487" class="ad-small" text-anchor="middle">Licensing data</text><g class="ad-neutral"><polyline points="380,381 380,411 380,411 380,441" class="ad-edge"/><path d="M 380 441 L 384 432 L 376 432 Z" class="ad-tip"/><path d="M 380 381 L 376 390 L 384 390 Z" class="ad-tip"/></g><rect x="270" y="441" width="220" height="62" rx="9" class="ad-red ad-node"/><text x="380" y="467" class="ad-bold" text-anchor="middle">SSM Parameter Store</text><text x="380" y="487" class="ad-small" text-anchor="middle">Secure parameters</text><g class="ad-neutral"><polyline points="380,381 380,411 620,411 620,441" class="ad-edge"/><path d="M 620 441 L 624 432 L 616 432 Z" class="ad-tip"/><path d="M 380 381 L 376 390 L 384 390 Z" class="ad-tip"/></g><rect x="510" y="441" width="220" height="62" rx="9" class="ad-red ad-node"/><text x="620" y="467" class="ad-bold" text-anchor="middle">AWS KMS</text><text x="620" y="487" class="ad-small" text-anchor="middle">Digital signing</text><rect x="30" y="551" width="700" height="55" rx="9" class="ad-pink ad-node"/><text x="380" y="573.5" class="ad-bold" text-anchor="middle">Amazon CloudWatch</text><text x="380" y="593.5" class="ad-small" text-anchor="middle">Logs · Metrics · Alarms</text><g class="ad-pink"><polyline points="525,235 739,235 739,578 730,578" class="ad-edge ad-dash"/><path d="M 730 578 L 739 582 L 739 574 Z" class="ad-tip"/></g><g class="ad-pink"><polyline points="235,365 19,365 19,578 30,578" class="ad-edge ad-dash"/><path d="M 30 578 L 21 574 L 21 582 Z" class="ad-tip"/></g><text x="380" y="625" class="ad-small" text-anchor="middle">Infrastructure as Code · AWS CDK / CloudFormation</text></svg></div>
 </details>
 
 #### AWS Service Responsibility
@@ -306,34 +277,7 @@ Dengan pendekatan ini, saya secara bebas dapat mengembangkan dan menguji perubah
 
 <details class="architecture-diagram" open>
 <summary><strong>Development &amp; Production Environment</strong> - <em>Dua environment dengan infrastructure code yang sama, tetapi AWS resources dan licensing data yang terpisah.</em></summary>
-<div class="mermaid">
-flowchart TD;
- F["Freemius · Sandbox and Live Payments"];
- H["Webhook listeners · Both can receive events"];
- F --&gt; H;
- MD["Maya Dev Build"];
- MP["Maya Commercial Build"];
- subgraph AWS["AWS Account · Sydney Region"];
- direction LR;
- subgraph DEV["Development"];
- direction TB;
- GD["API Gateway Dev"] --&gt; LD["Lambda Dev · Accept Sandbox"];
- LD --&gt; RD["Dev Resources&lt;br/&gt;DynamoDB · SSM · KMS&lt;br/&gt;IAM Role · CloudWatch"];
- end;
- subgraph PROD["Production"];
- direction TB;
- GP["API Gateway Prod"] --&gt; LP["Lambda Prod · Accept Live"];
- LP --&gt; RP["Prod Resources&lt;br/&gt;DynamoDB · SSM · KMS&lt;br/&gt;IAM Role · CloudWatch"];
- end;
- end;
- H --&gt; GD;
- H --&gt; GP;
- MD --&gt; GD;
- MP --&gt; GP;
- C["One Infrastructure Codebase&lt;br/&gt;AWS CDK · Separate CloudFormation Stacks"];
- C -.-&gt; DEV;
- C -.-&gt; PROD;
-</div>
+<div class="architecture-svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 678" role="img" aria-label="Development &amp; Production Environment"><title>Development &amp; Production Environment</title><desc>Shared Freemius listeners may receive both payment modes; separate AWS stacks accept the matching environment.</desc><rect x="12" y="12" width="736" height="100" rx="12" class="ad-neutral ad-group"/><g class="ad-neutral"><text x="30" y="38" class="ad-title" text-anchor="start">Freemius</text></g><rect x="30" y="55" width="335" height="42" rx="9" class="ad-blue ad-node"/><text x="197.5" y="81" class="ad-bold" text-anchor="middle">Sandbox Payment</text><rect x="395" y="55" width="335" height="42" rx="9" class="ad-green ad-node"/><text x="562.5" y="81" class="ad-bold" text-anchor="middle">Live Payment</text><g class="ad-neutral"><polyline points="197.5,97 197.5,126 562.5,126 562.5,97" class="ad-edge"/></g><g class="ad-neutral"><polyline points="380,126 380,145" class="ad-edge"/></g><text x="380" y="161" class="ad-bold" text-anchor="middle">Webhook listeners</text><g class="ad-blue"><polyline points="380,170 380,181 86,181 86,290" class="ad-edge ad-dash"/><path d="M 86 290 L 90 281 L 82 281 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="380,181 674,181 674,290" class="ad-edge ad-dash"/><path d="M 674 290 L 678 281 L 670 281 Z" class="ad-tip"/></g><rect x="157" y="194" width="206" height="50" rx="9" class="ad-blue ad-node"/><text x="260" y="224" class="ad-bold" text-anchor="middle">Maya Dev Build</text><rect x="397" y="194" width="206" height="50" rx="9" class="ad-green ad-node"/><text x="500" y="224" class="ad-bold" text-anchor="middle">Maya Commercial Build</text><rect x="12" y="264" width="736" height="313" rx="12" class="ad-orange ad-group"/><g class="ad-orange"><text x="30" y="290" class="ad-title" text-anchor="start">AWS Account · Sydney Region</text></g><rect x="30" y="303" width="337" height="256" rx="12" class="ad-blue ad-group"/><g class="ad-blue"><text x="48" y="329" class="ad-title" text-anchor="start">DEVELOPMENT</text></g><rect x="393" y="303" width="337" height="256" rx="12" class="ad-green ad-group"/><g class="ad-green"><text x="411" y="329" class="ad-title" text-anchor="start">PRODUCTION</text></g><g class="ad-blue"><polyline points="260,244 260,287 199,287 199,346" class="ad-edge"/><path d="M 199 346 L 203 337 L 195 337 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="500,244 500,287 561,287 561,346" class="ad-edge"/><path d="M 561 346 L 565 337 L 557 337 Z" class="ad-tip"/></g><g class="ad-blue"><polyline points="86,290 86,337 110,337 110,346" class="ad-edge ad-dash"/><path d="M 110 346 L 114 337 L 106 337 Z" class="ad-tip"/></g><g class="ad-green"><polyline points="674,290 674,337 650,337 650,346" class="ad-edge ad-dash"/><path d="M 650 346 L 654 337 L 646 337 Z" class="ad-tip"/></g><rect x="50" y="346" width="297" height="40" rx="9" class="ad-blue ad-node"/><text x="198.5" y="371" class="ad-bold" text-anchor="middle">API Gateway</text><g class="ad-blue"><polyline points="198.5,386 198.5,402" class="ad-edge"/><path d="M 198.5 402 L 202.5 393 L 194.5 393 Z" class="ad-tip"/></g><rect x="50" y="402" width="297" height="56" rx="9" class="ad-blue ad-node"/><text x="198.5" y="425" class="ad-bold" text-anchor="middle">Lambda</text><text x="198.5" y="445" class="ad-small" text-anchor="middle">Accept Sandbox</text><g class="ad-blue"><polyline points="198.5,458 198.5,473" class="ad-edge"/><path d="M 198.5 473 L 202.5 464 L 194.5 464 Z" class="ad-tip"/></g><rect x="50" y="473" width="143" height="31" rx="9" class="ad-blue ad-node"/><text x="121.5" y="493.5" class="ad-bold" text-anchor="middle">DynamoDB</text><rect x="204" y="473" width="143" height="31" rx="9" class="ad-blue ad-node"/><text x="275.5" y="493.5" class="ad-bold" text-anchor="middle">SSM</text><rect x="50" y="515" width="143" height="31" rx="9" class="ad-blue ad-node"/><text x="121.5" y="535.5" class="ad-bold" text-anchor="middle">KMS</text><rect x="204" y="515" width="143" height="31" rx="9" class="ad-blue ad-node"/><text x="275.5" y="535.5" class="ad-bold" text-anchor="middle">IAM &amp; Logs</text><rect x="413" y="346" width="297" height="40" rx="9" class="ad-green ad-node"/><text x="561.5" y="371" class="ad-bold" text-anchor="middle">API Gateway</text><g class="ad-green"><polyline points="561.5,386 561.5,402" class="ad-edge"/><path d="M 561.5 402 L 565.5 393 L 557.5 393 Z" class="ad-tip"/></g><rect x="413" y="402" width="297" height="56" rx="9" class="ad-green ad-node"/><text x="561.5" y="425" class="ad-bold" text-anchor="middle">Lambda</text><text x="561.5" y="445" class="ad-small" text-anchor="middle">Accept Live</text><g class="ad-green"><polyline points="561.5,458 561.5,473" class="ad-edge"/><path d="M 561.5 473 L 565.5 464 L 557.5 464 Z" class="ad-tip"/></g><rect x="413" y="473" width="143" height="31" rx="9" class="ad-green ad-node"/><text x="484.5" y="493.5" class="ad-bold" text-anchor="middle">DynamoDB</text><rect x="567" y="473" width="143" height="31" rx="9" class="ad-green ad-node"/><text x="638.5" y="493.5" class="ad-bold" text-anchor="middle">SSM</text><rect x="413" y="515" width="143" height="31" rx="9" class="ad-green ad-node"/><text x="484.5" y="535.5" class="ad-bold" text-anchor="middle">KMS</text><rect x="567" y="515" width="143" height="31" rx="9" class="ad-green ad-node"/><text x="638.5" y="535.5" class="ad-bold" text-anchor="middle">IAM &amp; Logs</text><g class="ad-neutral"><polyline points="199,577 199,591 561,591 561,577" class="ad-edge"/></g><g class="ad-neutral"><polyline points="380,591 380,607" class="ad-edge"/></g><rect x="110" y="607" width="540" height="58" rx="9" class="ad-neutral ad-node"/><text x="380" y="631" class="ad-bold" text-anchor="middle">One Infrastructure Codebase</text><text x="380" y="651" class="ad-small" text-anchor="middle">AWS CDK · Separate CloudFormation Stacks</text></svg></div>
 </details>
 
 Pada bagian Architecture Decisions, saya akan membahas alasan pemilihan masing-masing service, alternatif yang dipertimbangkan, serta konsekuensi dan risiko dari keputusan arsitektural tersebut.
