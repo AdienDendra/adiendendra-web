@@ -1,0 +1,16 @@
+{{- $current := .Get 0 -}}
+{{- $parts := slice
+  (dict "key" "overview" "title" "Overview" "slug" "ad-skin-tool-license-architecture")
+  (dict "key" "adr" "title" "ADR" "slug" "ad-skin-tool-license-adr")
+  (dict "key" "workflow" "title" "Technical Workflow" "slug" "ad-skin-tool-license-workflow")
+-}}
+{{- with resources.Get "css/architecture/skin-architecture.css" -}}
+<style>{{ .Content | safeCSS }}</style>
+{{- else -}}
+{{- errorf "Architecture stylesheet not found at %s" $.Position -}}
+{{- end -}}
+<nav class="skinarch-navigation" aria-label="Architecture documentation">
+  {{- range $parts }}
+  <a href="{{ printf "documentation/%s/" .slug | relLangURL }}"{{ if eq $current .key }} aria-current="page"{{ end }}>{{ .title }}</a>
+  {{- end }}
+</nav>
