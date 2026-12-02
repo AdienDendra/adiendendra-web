@@ -1,10 +1,10 @@
 ---
-title: "Arsitektur Lisensi AD Skin Tool "
+title: "AD Skin Tool: Arsitektur Lisensi"
 translationKey: "ad-skin-tool-license-architecture"
 summary: "Overview arsitektur serverless untuk sistem lisensi AD Skin Tool, dari pengalaman customer hingga integrasi Freemius dan AWS."
 description: "Arsitektur lisensi AD Skin Tool di Autodesk Maya, mencakup trial, full license, akses offline, Freemius, AWS dan pemisahan environment Development dan Production."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-03T00:33:35+11:00
+lastmod: 2026-12-03T00:51:56+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -14,95 +14,7 @@ ShowReadingTime: false
 ShowPostNavLinks: false
 ---
 
-<style>
-.post-content h2 { font-size: calc(32px + 1pt); }
-.post-content h3 { font-size: calc(24px + 1pt); }
-.post-content h4 { font-size: calc(16px + 1pt); }
-.post-content details.architecture-diagram {
-  margin: 20px 0;
-  border: 1px solid var(--border);
-  padding: 12px;
-  border-radius: 8px;
-}
-.post-content details.architecture-diagram > summary {
-  cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--primary);
-  font-weight: normal;
-  line-height: 1.5;
-}
-.post-content details.architecture-diagram > summary em { font-weight: normal; }
-.post-content .architecture-svg-wrap {
-  overflow-x: auto;
-  margin: 16px 0 2px;
-}
-.post-content .architecture-svg {
-  display: block;
-  width: 100%;
-  max-width: 800px;
-  min-width: 560px;
-  height: auto;
-  margin: 0 auto;
-  color: var(--primary);
-  --skinarch-blue: #326cb4;
-  --skinarch-green: #19735f;
-  --skinarch-orange: #a86616;
-  --skinarch-red: #b14545;
-  --skinarch-purple: #8061b2;
-  --skinarch-pink: #a34482;
-}
-[data-theme="dark"] .post-content .architecture-svg,
-.dark .post-content .architecture-svg {
-  --skinarch-blue: #75a9ed;
-  --skinarch-green: #55b69d;
-  --skinarch-orange: #e9a448;
-  --skinarch-red: #ed8989;
-  --skinarch-purple: #b9a0ec;
-  --skinarch-pink: #e29bc8;
-}
-.post-content .architecture-svg .skinarch-neutral { --skinarch-accent: var(--secondary); }
-.post-content .architecture-svg .skinarch-blue { --skinarch-accent: var(--skinarch-blue); }
-.post-content .architecture-svg .skinarch-green { --skinarch-accent: var(--skinarch-green); }
-.post-content .architecture-svg .skinarch-orange { --skinarch-accent: var(--skinarch-orange); }
-.post-content .architecture-svg .skinarch-red { --skinarch-accent: var(--skinarch-red); }
-.post-content .architecture-svg .skinarch-purple { --skinarch-accent: var(--skinarch-purple); }
-.post-content .architecture-svg .skinarch-pink { --skinarch-accent: var(--skinarch-pink); }
-.post-content .architecture-svg text {
-  fill: currentColor;
-  font-family: inherit;
-  font-size: 16px;
-}
-.post-content .architecture-svg .skinarch-small { font-size: 13px; }
-.post-content .architecture-svg .skinarch-bold { font-weight: 650; }
-.post-content .architecture-svg .skinarch-title {
-  font-size: 17px;
-  font-weight: 700;
-  fill: var(--skinarch-accent, currentColor);
-}
-.post-content .architecture-svg g .skinarch-bold { fill: var(--skinarch-accent, currentColor); }
-.post-content .architecture-svg .skinarch-node,
-.post-content .architecture-svg .skinarch-group {
-  fill: var(--skinarch-accent, currentColor);
-  fill-opacity: .055;
-  stroke: var(--skinarch-accent, currentColor);
-  stroke-width: 1.3;
-  stroke-opacity: .75;
-}
-.post-content .architecture-svg .skinarch-group { fill-opacity: .035; stroke-width: 1.5; }
-.post-content .architecture-svg .skinarch-solid { fill: var(--skinarch-accent); fill-opacity: .92; }
-.post-content .architecture-svg .skinarch-on-solid { fill: #fff; font-size: 15px; font-weight: 650; }
-[data-theme="dark"] .post-content .architecture-svg .skinarch-on-solid,
-.dark .post-content .architecture-svg .skinarch-on-solid { fill: #17211e; }
-.post-content .architecture-svg .skinarch-edge {
-  stroke: var(--skinarch-accent, currentColor);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  fill: none;
-}
-.post-content .architecture-svg .skinarch-dash { stroke-dasharray: 6 5; }
-.post-content .architecture-svg .skinarch-tip { fill: var(--skinarch-accent, currentColor); stroke: none; }
-</style>
+{{< architecture-navigation "overview" >}}
 
 ## Overview
 
