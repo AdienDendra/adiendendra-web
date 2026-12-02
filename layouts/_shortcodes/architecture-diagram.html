@@ -1,0 +1,6 @@
+{{- $path := .Get 0 -}}
+{{- with resources.Get $path -}}
+<div class="architecture-svg-wrap">{{ .Content | safeHTML }}</div>
+{{- else -}}
+  {{- errorf "Architecture diagram %q not found at %s" $path $.Position -}}
+{{- end -}}
