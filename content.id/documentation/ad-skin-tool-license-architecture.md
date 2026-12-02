@@ -15,6 +15,20 @@ ShowPostNavLinks: false
 ---
 
 <style>
+.post-content details.architecture-diagram {
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+}
+.post-content details.architecture-diagram > summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--primary);
+  font-weight: normal;
+  line-height: 1.5;
+}
+.post-content details.architecture-diagram > summary em { font-weight: normal; }
 .post-content .mermaid {
   margin: 12px 0;
   overflow-x: auto;
@@ -59,24 +73,23 @@ Seluruh proses skin weighting berjalan secara lokal di Autodesk Maya. Cloud back
 
 Pemisahan tanggung jawab ini menjadi dasar dalam menentukan cloud architecture yang sesuai dengan kebutuhan AD Skin Tool.
 
-{{< collapse title="Application Responsibility" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- subgraph LOCAL["Local Application · Autodesk Maya / AD Skin Tool"]
- direction TB
- L["Skin Weight Editing · Smoothing<br/>Mirror & Transfer"]
- V["Local License Verification"]
- end
- subgraph CLOUD["Cloud Backend · AWS"]
- direction TB
- A["Purchase Registration · Free Trial<br/>License Activation · License Check & Deactivation"]
- end
- V -->|Licensing request| A
- A -->|Response| V
-{{< /mermaid >}}
-
-*Gambar 1.1. Separation of Concerns antara local application dan cloud backend.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>Application Responsibility</strong> - <em>Separation of Concerns antara local application dan cloud backend.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ subgraph LOCAL["Local Application · Autodesk Maya / AD Skin Tool"];
+ direction TB;
+ L["Skin Weight Editing · Smoothing&lt;br/&gt;Mirror &amp; Transfer"];
+ V["Local License Verification"];
+ end;
+ subgraph CLOUD["Cloud Backend · AWS"];
+ direction TB;
+ A["Purchase Registration · Free Trial&lt;br/&gt;License Activation · License Check &amp; Deactivation"];
+ end;
+ V --&gt;|Licensing request| A;
+ A --&gt;|Response| V;
+</div>
+</details>
 
 ### User Experience & Licensing Policy
 
@@ -98,24 +111,23 @@ Setelah pembayaran berhasil, customer mendapatkan license key yang kemudian digu
 
 Satu lisensi dapat digunakan maksimal untuk dua perangkat aktif. Jika customer ingin berpindah ke komputer lain, lisensi pada perangkat sebelumnya dapat dinonaktifkan melalui fungsi Deactivate License.
 
-{{< collapse title="AD Skin Tool Licensing Journey" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- O["Open AD Skin Tool"] --> T["Free Trial"]
- O --> F["Full License"]
- T --> S["Start 48-Hour Trial"]
- S --> U["Full Feature Access · 48 hours"]
- U --> X["Trial Expired"]
- X --> B["Buy License"]
- F --> B
- B --> C["Freemius Checkout"]
- C --> K["Receive license key via email"]
- K --> A["Activate License · Max. 2 active devices"]
- A --> P["Full Feature Access"]
-{{< /mermaid >}}
-
-*Gambar 1.2. Alur penggunaan AD Skin Tool dari perspektif customer.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>AD Skin Tool Licensing Journey</strong> - <em>Alur penggunaan AD Skin Tool dari perspektif customer.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ O["Open AD Skin Tool"] --&gt; T["Free Trial"];
+ O --&gt; F["Full License"];
+ T --&gt; S["Start 48-Hour Trial"];
+ S --&gt; U["Full Feature Access · 48 hours"];
+ U --&gt; X["Trial Expired"];
+ X --&gt; B["Buy License"];
+ F --&gt; B;
+ B --&gt; C["Freemius Checkout"];
+ C --&gt; K["Receive license key via email"];
+ K --&gt; A["Activate License · Max. 2 active devices"];
+ A --&gt; P["Full Feature Access"];
+</div>
+</details>
 
 #### Online & Offline Access
 
@@ -129,22 +141,21 @@ Setelah batas tersebut tercapai, maka koneksi internet diperlukan untuk melakuka
 
 Pendekatan ini bertujuan menjaga keseimbangan antara kenyamanan customer dalam menggunakan tool dan kebutuhan saya untuk mengelola hak dalam penggunaan lisensi secara aman.
 
-{{< collapse title="License Validation Lifecycle" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- A["Day 0 · Activation or successful validation"] --> B["Local license access"]
- B --> C["Day 7 · Online validation due"]
- C --> D{"Validation when tool is used"}
- D -->|Successful| A
- D -->|Temporary service failure| E["Offline Grace · Until Day 30"]
- E -->|Retry succeeds| A
- E -->|Hard expiry reached| F["Online validation required"]
- F -->|Successful| A
- D -->|License rejected| G["Protected features locked"]
-{{< /mermaid >}}
-
-*Gambar 1.3. Siklus validasi lisensi dan toleransi terhadap gangguan koneksi.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>License Validation Lifecycle</strong> - <em>Siklus validasi lisensi dan toleransi terhadap gangguan koneksi.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ A["Day 0 · Activation or successful validation"] --&gt; B["Local license access"];
+ B --&gt; C["Day 7 · Online validation due"];
+ C --&gt; D{"Validation when tool is used"};
+ D --&gt;|Successful| A;
+ D --&gt;|Temporary service failure| E["Offline Grace · Until Day 30"];
+ E --&gt;|Retry succeeds| A;
+ E --&gt;|Hard expiry reached| F["Online validation required"];
+ F --&gt;|Successful| A;
+ D --&gt;|License rejected| G["Protected features locked"];
+</div>
+</details>
 
 Untuk detail penggunaan dari perspektif customer, dokumentasi licensing tersedia di:
 
@@ -188,36 +199,34 @@ Saya juga ingin mekanisme trial, batas dua perangkat aktif, periode validasi tuj
 
 Dengan pendekatan ini, Freemius bertanggung jawab terhadap transaksi penjualan dan penerbitan license key, sedangkan AWS menjadi sumber utama informasi mengenai status lisensi dan hak penggunaan AD Skin Tool pada perangkat customer.
 
-{{< collapse title="Commerce & Licensing Responsibility" collapse="false" >}}
-{{< mermaid >}}
-flowchart LR
- F["Freemius · Commerce<br/>Checkout · Payment Processing<br/>Sales Tax · License Key Delivery<br/>Coupons & Discounts"]
- A["AWS · Licensing Backend<br/>Purchase Registration · Free Trial<br/>Device Activation · License Check<br/>Offline Access"]
- F -->|Purchase Information · Webhook| A
- A -->|License API| F
-{{< /mermaid >}}
-
-*Gambar 1.4. Pembagian tanggung jawab Freemius sebagai commerce platform dan AWS sebagai licensing backend.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>Commerce &amp; Licensing Responsibility</strong> - <em>Pembagian tanggung jawab Freemius sebagai commerce platform dan AWS sebagai licensing backend.</em></summary>
+<div class="mermaid">
+flowchart LR;
+ F["Freemius · Commerce&lt;br/&gt;Checkout · Payment Processing&lt;br/&gt;Sales Tax · License Key Delivery&lt;br/&gt;Coupons &amp; Discounts"];
+ A["AWS · Licensing Backend&lt;br/&gt;Purchase Registration · Free Trial&lt;br/&gt;Device Activation · License Check&lt;br/&gt;Offline Access"];
+ F --&gt;|Purchase Information · Webhook| A;
+ A --&gt;|License API| F;
+</div>
+</details>
 
 Konsekuensinya, saya perlu memastikan informasi pembelian di Freemius dan status lisensi di AWS tetap selaras. Saya juga bertanggung jawab terhadap keamanan, reliability dan maintenance licensing backend tersebut.
 
-{{< collapse title="From Purchase to License Activation" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- C["Customer · AD Skin Tool in Maya"]
- F["Freemius · Checkout<br/>Payment successful"]
- A["AWS · Register purchase<br/>Verify license & device"]
- C -->|Buy License| F
- F -->|License key via email| C
- F -->|Purchase webhook| A
- A -->|Retrieve license via API| F
- C -->|Activate License| A
- A -->|Verified license access| C
-{{< /mermaid >}}
-
-*Gambar 1.5. Hubungan antara transaksi pembelian, pencatatan lisensi dan aktivasi AD Skin Tool. Alur konseptual, bukan urutan waktu delivery yang dijamin.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>From Purchase to License Activation</strong> - <em>Hubungan antara transaksi pembelian, pencatatan lisensi dan aktivasi AD Skin Tool. Alur konseptual, bukan urutan waktu delivery yang dijamin.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ C["Customer · AD Skin Tool in Maya"];
+ F["Freemius · Checkout&lt;br/&gt;Payment successful"];
+ A["AWS · Register purchase&lt;br/&gt;Verify license &amp; device"];
+ C --&gt;|Buy License| F;
+ F --&gt;|License key via email| C;
+ F --&gt;|Purchase webhook| A;
+ A --&gt;|Retrieve license via API| F;
+ C --&gt;|Activate License| A;
+ A --&gt;|Verified license access| C;
+</div>
+</details>
 
 Untuk memenuhi kebutuhan ini, saya memilih pendekatan serverless architecture agar backend dapat melayani request ketika dibutuhkan tanpa harus menjalankan dan mengelola application server secara terus-menerus.
 
@@ -239,37 +248,36 @@ Lambda berinteraksi dengan beberapa AWS services untuk membaca dan menyimpan dat
 
 Setiap AWS service memiliki tanggung jawab yang berbeda, tetapi saling mendukung dalam satu licensing system.
 
-{{< collapse title="Overall System Architecture" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- F["Freemius · Hosted Checkout<br/>License Key Delivery"]
- M["Maya Client · AD Skin Tool<br/>Background Worker · Local License Verification"]
- M -->|Buy License| F
- subgraph AWS["AWS Cloud · Sydney · ap-southeast-2"]
- direction TB
- G["Amazon API Gateway · HTTP API"]
- L["AWS Lambda · Python licensing logic"]
- D["Amazon DynamoDB · Licensing data"]
- S["SSM Parameter Store · Secure parameters"]
- K["AWS KMS · Digital signing"]
- I["IAM Role · Access permissions"]
- W["Amazon CloudWatch · Logs, Metrics, Alarms"]
- G <--> L
- L <--> D
- L <--> S
- L <--> K
- I -.->|Permissions| L
- G -.-> W
- L -.-> W
- end
- F <-->|Webhook / acknowledgment| G
- M <-->|Licensing API| G
- L <-->|Freemius License API| F
- CDK["AWS CDK / CloudFormation · Infrastructure as Code"] -.-> AWS
-{{< /mermaid >}}
-
-*Gambar 1.6. High-level architecture AD Skin Tool untuk satu environment.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>Overall System Architecture</strong> - <em>High-level architecture AD Skin Tool untuk satu environment.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ F["Freemius · Hosted Checkout&lt;br/&gt;License Key Delivery"];
+ M["Maya Client · AD Skin Tool&lt;br/&gt;Background Worker · Local License Verification"];
+ M --&gt;|Buy License| F;
+ subgraph AWS["AWS Cloud · Sydney · ap-southeast-2"];
+ direction TB;
+ G["Amazon API Gateway · HTTP API"];
+ L["AWS Lambda · Python licensing logic"];
+ D["Amazon DynamoDB · Licensing data"];
+ S["SSM Parameter Store · Secure parameters"];
+ K["AWS KMS · Digital signing"];
+ I["IAM Role · Access permissions"];
+ W["Amazon CloudWatch · Logs, Metrics, Alarms"];
+ G &lt;--&gt; L;
+ L &lt;--&gt; D;
+ L &lt;--&gt; S;
+ L &lt;--&gt; K;
+ I -.-&gt;|Permissions| L;
+ G -.-&gt; W;
+ L -.-&gt; W;
+ end;
+ F &lt;--&gt;|Webhook / acknowledgment| G;
+ M &lt;--&gt;|Licensing API| G;
+ L &lt;--&gt;|Freemius License API| F;
+ CDK["AWS CDK / CloudFormation · Infrastructure as Code"] -.-&gt; AWS;
+</div>
+</details>
 
 #### AWS Service Responsibility
 
@@ -296,37 +304,36 @@ Kedua environment dibangun menggunakan satu definisi infrastruktur melalui AWS C
 
 Dengan pendekatan ini, saya secara bebas dapat mengembangkan dan menguji perubahan pada jalur Development sebelum melakukan deployment ke Production.
 
-{{< collapse title="Development & Production Environment" collapse="false" >}}
-{{< mermaid >}}
-flowchart TD
- F["Freemius · Sandbox and Live Payments"]
- H["Webhook listeners · Both can receive events"]
- F --> H
- MD["Maya Dev Build"]
- MP["Maya Commercial Build"]
- subgraph AWS["AWS Account · Sydney Region"]
- direction LR
- subgraph DEV["Development"]
- direction TB
- GD["API Gateway Dev"] --> LD["Lambda Dev · Accept Sandbox"]
- LD --> RD["Dev Resources<br/>DynamoDB · SSM · KMS<br/>IAM Role · CloudWatch"]
- end
- subgraph PROD["Production"]
- direction TB
- GP["API Gateway Prod"] --> LP["Lambda Prod · Accept Live"]
- LP --> RP["Prod Resources<br/>DynamoDB · SSM · KMS<br/>IAM Role · CloudWatch"]
- end
- end
- H --> GD
- H --> GP
- MD --> GD
- MP --> GP
- C["One Infrastructure Codebase<br/>AWS CDK · Separate CloudFormation Stacks"]
- C -.-> DEV
- C -.-> PROD
-{{< /mermaid >}}
-
-*Gambar 1.7. Dua environment dengan infrastructure code yang sama, tetapi AWS resources dan licensing data yang terpisah.*
-{{< /collapse >}}
+<details class="architecture-diagram" open>
+<summary><strong>Development &amp; Production Environment</strong> - <em>Dua environment dengan infrastructure code yang sama, tetapi AWS resources dan licensing data yang terpisah.</em></summary>
+<div class="mermaid">
+flowchart TD;
+ F["Freemius · Sandbox and Live Payments"];
+ H["Webhook listeners · Both can receive events"];
+ F --&gt; H;
+ MD["Maya Dev Build"];
+ MP["Maya Commercial Build"];
+ subgraph AWS["AWS Account · Sydney Region"];
+ direction LR;
+ subgraph DEV["Development"];
+ direction TB;
+ GD["API Gateway Dev"] --&gt; LD["Lambda Dev · Accept Sandbox"];
+ LD --&gt; RD["Dev Resources&lt;br/&gt;DynamoDB · SSM · KMS&lt;br/&gt;IAM Role · CloudWatch"];
+ end;
+ subgraph PROD["Production"];
+ direction TB;
+ GP["API Gateway Prod"] --&gt; LP["Lambda Prod · Accept Live"];
+ LP --&gt; RP["Prod Resources&lt;br/&gt;DynamoDB · SSM · KMS&lt;br/&gt;IAM Role · CloudWatch"];
+ end;
+ end;
+ H --&gt; GD;
+ H --&gt; GP;
+ MD --&gt; GD;
+ MP --&gt; GP;
+ C["One Infrastructure Codebase&lt;br/&gt;AWS CDK · Separate CloudFormation Stacks"];
+ C -.-&gt; DEV;
+ C -.-&gt; PROD;
+</div>
+</details>
 
 Pada bagian Architecture Decisions, saya akan membahas alasan pemilihan masing-masing service, alternatif yang dipertimbangkan, serta konsekuensi dan risiko dari keputusan arsitektural tersebut.
