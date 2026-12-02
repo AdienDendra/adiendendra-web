@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-architecture"
 summary: "Overview arsitektur serverless untuk sistem lisensi AD Skin Tool, dari pengalaman customer hingga integrasi Freemius dan AWS."
 description: "Arsitektur lisensi AD Skin Tool di Autodesk Maya, mencakup trial, full license, akses offline, Freemius, AWS dan pemisahan environment Development dan Production."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-02T23:24:07+11:00
+lastmod: 2026-12-02T23:33:39+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
