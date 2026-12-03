@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 602" role="img" aria-label="HTTP Entry Point Comparison">
+<title>HTTP Entry Point Comparison</title>
+<desc>Function URL compared with the selected API Gateway HTTP API. Six routes integrate with one shared Lambda function per environment.</desc>
+<rect x="12" y="12" width="736" height="142" rx="12" class="skinarch-neutral skinarch-group"/><g class="skinarch-neutral"><text x="30" y="38" class="skinarch-title" text-anchor="start">Alternative: Lambda Function URL</text></g>
+<rect x="34" y="63" width="176" height="50" rx="8" class="skinarch-blue skinarch-node"/><text x="122" y="93" class="skinarch-bold" text-anchor="middle">Client</text>
+<rect x="283" y="63" width="194" height="50" rx="8" class="skinarch-purple skinarch-node"/><text x="380" y="93" class="skinarch-bold" text-anchor="middle">Function URL</text>
+<rect x="550" y="63" width="176" height="50" rx="8" class="skinarch-orange skinarch-node"/><text x="638" y="93" class="skinarch-bold" text-anchor="middle">Lambda</text>
+<g class="skinarch-neutral"><polyline points="210,88 283,88" class="skinarch-edge"/><path d="M 283 88 L 274 84 L 274 92 Z" class="skinarch-tip"/></g>
+<g class="skinarch-neutral"><polyline points="477,88 550,88" class="skinarch-edge"/><path d="M 550 88 L 541 84 L 541 92 Z" class="skinarch-tip"/></g>
+<text x="380" y="136" class="skinarch-small" text-anchor="middle">Direct HTTP endpoint · Routing inside application code</text>
+<rect x="12" y="176" width="736" height="414" rx="12" class="skinarch-green skinarch-group"/><g class="skinarch-green"><text x="30" y="202" class="skinarch-title" text-anchor="start">Selected: API Gateway + Lambda</text></g>
+<rect x="42" y="222" width="310" height="44" rx="8" class="skinarch-blue skinarch-node"/><text x="197" y="249" class="skinarch-bold" text-anchor="middle">Freemius</text>
+<rect x="408" y="222" width="310" height="44" rx="8" class="skinarch-green skinarch-node"/><text x="563" y="249" class="skinarch-bold" text-anchor="middle">Maya Client</text>
+<g class="skinarch-blue"><polyline points="197,266 197,284 380,284 380,304" class="skinarch-edge"/><path d="M 380 304 L 384 295 L 376 295 Z" class="skinarch-tip"/></g>
+<g class="skinarch-green"><polyline points="563,266 563,284 380,284" class="skinarch-edge"/></g>
+<rect x="65" y="304" width="630" height="181" rx="12" class="skinarch-purple skinarch-group"/><g class="skinarch-purple"><text x="83" y="330" class="skinarch-title" text-anchor="start">Amazon API Gateway</text></g><text x="677" y="330" class="skinarch-small" text-anchor="end">HTTP API · 6 routes</text>
+<text x="95" y="354" style="font-family:monospace;font-size:14px" text-anchor="start">POST /v1/webhooks/freemius</text>
+<text x="95" y="375" style="font-family:monospace;font-size:14px" text-anchor="start">POST /v1/trial/start</text>
+<text x="95" y="396" style="font-family:monospace;font-size:14px" text-anchor="start">POST /v1/license/activate</text>
+<text x="95" y="417" style="font-family:monospace;font-size:14px" text-anchor="start">POST /v1/license/validate</text>
+<text x="95" y="438" style="font-family:monospace;font-size:14px" text-anchor="start">POST /v1/license/deactivate</text>
+<text x="95" y="459" style="font-family:monospace;font-size:14px" text-anchor="start">GET  /v1/releases/latest</text>
+<g class="skinarch-neutral"><polyline points="380,485 380,511" class="skinarch-edge"/><path d="M 380 511 L 384 502 L 376 502 Z" class="skinarch-tip"/></g>
+<rect x="205" y="511" width="350" height="60" rx="8" class="skinarch-orange skinarch-node"/><text x="380" y="536" class="skinarch-bold" text-anchor="middle">Shared Lambda Function</text><text x="380" y="558" class="skinarch-small" text-anchor="middle">handler.lambda_handler</text>
+</svg>
