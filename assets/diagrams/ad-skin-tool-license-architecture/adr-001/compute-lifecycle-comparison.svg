@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 468" role="img" aria-label="Compute Lifecycle Comparison">
+<title>Compute Lifecycle Comparison</title>
+<desc>An illustrative comparison of continuously available EC2 and Fargate application capacity and Lambda on-demand invocations. Not a benchmark.</desc>
+<text x="25" y="24" class="skinarch-bold" text-anchor="start">Incoming requests</text>
+<g class="skinarch-blue"><polyline points="252,37 252,64" class="skinarch-edge"/><path d="M 252 64 L 256 55 L 248 55 Z" class="skinarch-tip"/></g>
+<g class="skinarch-neutral"><polyline points="252,68 252,420" class="skinarch-edge skinarch-dash"/></g>
+<g class="skinarch-blue"><polyline points="368,37 368,64" class="skinarch-edge"/><path d="M 368 64 L 372 55 L 364 55 Z" class="skinarch-tip"/></g>
+<g class="skinarch-neutral"><polyline points="368,68 368,420" class="skinarch-edge skinarch-dash"/></g>
+<g class="skinarch-blue"><polyline points="614,37 614,64" class="skinarch-edge"/><path d="M 614 64 L 618 55 L 610 55 Z" class="skinarch-tip"/></g>
+<g class="skinarch-neutral"><polyline points="614,68 614,420" class="skinarch-edge skinarch-dash"/></g>
+<g class="skinarch-orange"><text x="25" y="86" class="skinarch-title" text-anchor="start">Amazon EC2</text></g>
+<rect x="25" y="102" width="710" height="40" rx="8" class="skinarch-orange skinarch-node"/>
+<text x="380" y="128" class="skinarch-bold" text-anchor="middle">Running instance + application server</text>
+<text x="25" y="166" class="skinarch-small" text-anchor="start">Compute capacity remains active between requests</text>
+<g class="skinarch-purple"><text x="25" y="207" class="skinarch-title" text-anchor="start">Amazon ECS / Fargate</text></g>
+<rect x="25" y="223" width="710" height="40" rx="8" class="skinarch-purple skinarch-node"/>
+<text x="380" y="249" class="skinarch-bold" text-anchor="middle">Running container task</text>
+<text x="25" y="287" class="skinarch-small" text-anchor="start">AWS manages the underlying host infrastructure</text>
+<g class="skinarch-green"><text x="25" y="328" class="skinarch-title" text-anchor="start">AWS Lambda</text></g>
+<g class="skinarch-neutral"><polyline points="25,364 735,364" class="skinarch-edge skinarch-dash"/></g>
+<rect x="252" y="345" width="48" height="38" rx="8" class="skinarch-green skinarch-node"/>
+<rect x="368" y="345" width="48" height="38" rx="8" class="skinarch-green skinarch-node"/>
+<rect x="614" y="345" width="48" height="38" rx="8" class="skinarch-green skinarch-node"/>
+<text x="25" y="408" class="skinarch-small" text-anchor="start">Function invocation when required</text>
+<g class="skinarch-neutral"><polyline points="25,432 735,432" class="skinarch-edge"/><path d="M 735 432 L 726 428 L 726 436 Z" class="skinarch-tip"/></g>
+<text x="735" y="452" class="skinarch-small" text-anchor="end">Time</text>
+</svg>
