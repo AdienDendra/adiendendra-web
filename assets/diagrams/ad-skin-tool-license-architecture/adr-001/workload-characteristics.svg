@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 393" role="img" aria-label="Workload Characteristics">
+<title>Workload Characteristics</title>
+<desc>Skin weighting runs locally in Maya; cloud compute is invoked for licensing operations.</desc>
+<rect x="12" y="12" width="736" height="156" rx="12" class="skinarch-blue skinarch-group"/><g class="skinarch-blue"><text x="30" y="38" class="skinarch-title" text-anchor="start">Autodesk Maya / AD Skin Tool</text></g>
+<rect x="31" y="57" width="164" height="43" rx="8" class="skinarch-blue skinarch-node"/><text x="113" y="83.5" class="skinarch-bold" text-anchor="middle">Bind</text>
+<rect x="209" y="57" width="164" height="43" rx="8" class="skinarch-blue skinarch-node"/><text x="291" y="83.5" class="skinarch-bold" text-anchor="middle">Smooth</text>
+<rect x="387" y="57" width="164" height="43" rx="8" class="skinarch-blue skinarch-node"/><text x="469" y="83.5" class="skinarch-bold" text-anchor="middle">Mirror</text>
+<rect x="565" y="57" width="164" height="43" rx="8" class="skinarch-blue skinarch-node"/><text x="647" y="83.5" class="skinarch-bold" text-anchor="middle">Transfer</text>
+<text x="380" y="140" class="skinarch-small" text-anchor="middle">Local processing · No cloud compute required</text>
+<g class="skinarch-neutral"><polyline points="380,168 380,223" class="skinarch-edge"/><path d="M 380 223 L 384 214 L 376 214 Z" class="skinarch-tip"/></g>
+<text x="395" y="196" class="skinarch-small" text-anchor="start">Only when licensing is required</text>
+<rect x="12" y="223" width="736" height="158" rx="12" class="skinarch-orange skinarch-group"/><g class="skinarch-orange"><text x="30" y="249" class="skinarch-title" text-anchor="start">Cloud Backend</text></g>
+<rect x="31" y="267" width="164" height="44" rx="8" class="skinarch-orange skinarch-node"/><text x="113" y="294" class="skinarch-bold" text-anchor="middle">Purchase</text>
+<rect x="209" y="267" width="164" height="44" rx="8" class="skinarch-orange skinarch-node"/><text x="291" y="294" class="skinarch-bold" text-anchor="middle">Trial</text>
+<rect x="387" y="267" width="164" height="44" rx="8" class="skinarch-orange skinarch-node"/><text x="469" y="294" class="skinarch-bold" text-anchor="middle">Activation</text>
+<rect x="565" y="267" width="164" height="44" rx="8" class="skinarch-orange skinarch-node"/><text x="647" y="294" class="skinarch-bold" text-anchor="middle">Validation</text>
+<text x="380" y="354" class="skinarch-bold" text-anchor="middle">Short-lived · Request-driven · Intermittent</text>
+</svg>
