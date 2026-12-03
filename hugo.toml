@@ -81,6 +81,9 @@ lastmod = ['lastmod']
                 enabled = true
                 title = "Adien Dendra"
                 subtitle = "Creature TD @ ILM | Aspiring Cloud Architect | Land-based Angler"
+                brandingHeadline = "From Creative Production to Technology Architecture."
+                brandingDescription = "Exploring the intersection of visual effects, enterprise infrastructure and cloud architecture."
+                infrastructureStatus = "Coming soon"
                 imageUrl = "https://github.com/AdienDendra.png"
                 imageWidth = 120
                 imageHeight = 120
@@ -90,9 +93,13 @@ lastmod = ['lastmod']
 
         # HEADER MENU (English)
         [[languages.en.menu.main]]
-            name = "Portfolio"
+            name = "Fishing Forecast Cloud"
             url = "https://fishing.adiendendra.com/"
             weight = 1
+        [[languages.en.menu.main]]
+            name = "VFX Studio Infrastructure"
+            url = "https://vfxstudio.adiendendra.com/"
+            weight = 2
         [[languages.en.menu.main]]
             name = "Documentation"
             url = "/en/documentation/"
@@ -131,6 +138,9 @@ lastmod = ['lastmod']
                 enabled = true
                 title = "Adien Dendra"
                 subtitle = "Creature TD @ ILM | Calon Cloud Architect | Pemancing Pesisir"
+                brandingHeadline = "Dari Produksi Kreatif ke Arsitektur Teknologi."
+                brandingDescription = "Mendalami keterkaitan antara visual effects, infrastruktur enterprise, dan arsitektur cloud."
+                infrastructureStatus = "Segera hadir"
                 imageUrl = "https://github.com/AdienDendra.png"
                 imageWidth = 120
                 imageHeight = 120
@@ -139,9 +149,13 @@ lastmod = ['lastmod']
                     name = "Jelajah Dokumentasi"
                     url = "/id/documentation/"
         [[languages.id.menu.main]]
-            name = "Portofolio"
+            name = "Fishing Forecast Cloud"
             url = "https://fishing.adiendendra.com/"
             weight = 1
+        [[languages.id.menu.main]]
+            name = "VFX Studio Infrastructure"
+            url = "https://vfxstudio.adiendendra.com/"
+            weight = 2
         [[languages.id.menu.main]]
             name = "Dokumentasi"
             url = "/id/documentation/"
