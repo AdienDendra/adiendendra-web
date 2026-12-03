@@ -7,10 +7,15 @@
     padding: 0;
 }
 
+.main .profile {
+    align-items: flex-start;
+    justify-content: center;
+}
+
 .profile .profile_inner {
     width: 100%;
     max-width: 760px;
-    padding-block: 32px;
+    padding-block: clamp(32px, 10vh, 120px) 32px;
 }
 
 .profile .profile_inner .profile-name {
@@ -22,7 +27,7 @@
 
 .profile .profile_inner .engineering-description {
     max-width: 540px;
-    margin: 6px auto 4px;
+    margin: 4px auto 4px;
     padding: 0;
     font-style: italic;
     color: var(--secondary);
@@ -104,7 +109,7 @@ body:not(.dark) .profile .pillar-tools svg { color: #86631e; }
     .profile .profile_inner .profile-heading { font-size: 15px; }
     .profile .profile_inner .profile-name { font-size: 23px; }
     .profile .engineering-branding { margin: 22px auto 8px; padding-top: 16px; }
-    .profile .engineering-description { font-size: 12px; }
+    .profile .profile_inner .engineering-description { font-size: 12px; }
     .profile .engineering-pillars { gap: 4px; }
     .profile .engineering-pillar { padding-inline: 2px; }
     .profile .pillar-title { font-size: 13px; overflow-wrap: anywhere; }
