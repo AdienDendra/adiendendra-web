@@ -117,3 +117,82 @@
   background: var(--code-bg, var(--entry));
   font-weight: 700;
 }
+
+/* Architecture decision index and detail navigation */
+.post-content .skinarch-adr-index {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 24px 0;
+  --skinarch-card-blue: #326cb4;
+  --skinarch-card-green: #19735f;
+  --skinarch-card-orange: #a86616;
+  --skinarch-card-red: #b14545;
+  --skinarch-card-purple: #8061b2;
+  --skinarch-card-pink: #a34482;
+}
+[data-theme="dark"] .post-content .skinarch-adr-index,
+.dark .post-content .skinarch-adr-index {
+  --skinarch-card-blue: #75a9ed;
+  --skinarch-card-green: #55b69d;
+  --skinarch-card-orange: #e9a448;
+  --skinarch-card-red: #ed8989;
+  --skinarch-card-purple: #b9a0ec;
+  --skinarch-card-pink: #e29bc8;
+}
+.post-content .skinarch-adr-blue { --skinarch-card-accent: var(--skinarch-card-blue); }
+.post-content .skinarch-adr-green { --skinarch-card-accent: var(--skinarch-card-green); }
+.post-content .skinarch-adr-orange { --skinarch-card-accent: var(--skinarch-card-orange); }
+.post-content .skinarch-adr-red { --skinarch-card-accent: var(--skinarch-card-red); }
+.post-content .skinarch-adr-purple { --skinarch-card-accent: var(--skinarch-card-purple); }
+.post-content .skinarch-adr-pink { --skinarch-card-accent: var(--skinarch-card-pink); }
+.post-content .skinarch-adr-card {
+  display: block;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--skinarch-card-accent, var(--secondary));
+  border-radius: 8px;
+  padding: 18px 20px;
+  color: var(--primary);
+  background: var(--theme);
+  text-decoration: none;
+  box-shadow: none;
+}
+.post-content a.skinarch-adr-card:hover,
+.post-content a.skinarch-adr-card:focus-visible {
+  background: var(--entry);
+  border-color: var(--skinarch-card-accent, var(--secondary));
+}
+.post-content .skinarch-adr-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: .8rem;
+  color: var(--secondary);
+}
+.post-content .skinarch-adr-card-title {
+  font-size: 1.15rem;
+  margin: 6px 0 8px;
+  color: var(--primary);
+}
+.post-content .skinarch-adr-card p {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.post-content .skinarch-adr-status {
+  font-size: .75rem;
+  color: var(--secondary);
+}
+.post-content .skinarch-adr-card-link {
+  display: block;
+  margin-top: 12px;
+  color: var(--skinarch-card-accent, var(--primary));
+  font-size: .85rem;
+  font-weight: 600;
+}
+.post-content .skinarch-adr-return {
+  margin: 16px 0 24px;
+  font-size: .9rem;
+}
