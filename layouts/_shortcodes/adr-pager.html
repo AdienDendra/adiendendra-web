@@ -1,0 +1,32 @@
+{{- $number := int .Page.Params.adr_number -}}
+{{- if or (lt $number 1) (gt $number 6) -}}
+  {{- errorf "Invalid adr_number at %s (expected 1 to 6)" .Position -}}
+{{- end -}}
+{{- $indexURL := "documentation/ad-skin-tool-license-adr/" | relLangURL -}}
+{{- $indexLabel := "Kembali ke Architecture Decision Records" -}}
+{{- $prevURL := $indexURL -}}
+{{- $prevLabel := $indexLabel -}}
+{{- $nextURL := $indexURL -}}
+{{- $nextLabel := $indexLabel -}}
+{{- if gt $number 1 -}}
+  {{- $prev := int (sub $number 1) -}}
+  {{- with .Page.Site.GetPage (printf "/documentation/ad-skin-tool-license-adr-%03d" $prev) -}}
+    {{- if not .Draft -}}
+      {{- $prevURL = .RelPermalink -}}
+      {{- $prevLabel = printf "ADR-%03d" $prev -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if lt $number 6 -}}
+  {{- $next := int (add $number 1) -}}
+  {{- with .Page.Site.GetPage (printf "/documentation/ad-skin-tool-license-adr-%03d" $next) -}}
+    {{- if not .Draft -}}
+      {{- $nextURL = .RelPermalink -}}
+      {{- $nextLabel = printf "ADR-%03d" $next -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<nav class="skinarch-adr-pager" aria-label="Architecture decision navigation">
+  <a class="skinarch-adr-pager-prev" href="{{ $prevURL }}"><span aria-hidden="true">←</span> {{ $prevLabel }}</a>
+  <a class="skinarch-adr-pager-next" href="{{ $nextURL }}">{{ $nextLabel }} <span aria-hidden="true">→</span></a>
+</nav>
