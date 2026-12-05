@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 178" role="img" aria-label="Entitlement Lifecycle"><title>Entitlement Lifecycle</title>
+<g class="skinarch-green"><text x="111" y="27" text-anchor="middle" class="skinarch-bold">7 days</text><rect x="30" y="43" width="163.33" height="36" rx="4" class="skinarch-solid"/></g>
+<g class="skinarch-orange"><text x="461" y="27" text-anchor="middle" class="skinarch-bold">23 days</text><rect x="193.33" y="43" width="536.67" height="36" rx="4" class="skinarch-solid"/></g>
+<g class="skinarch-neutral"><path d="M30 80 V96" class="skinarch-edge"/></g>
+<text x="30" y="115" text-anchor="start" class="skinarch-bold">Day 0</text>
+<text x="30" y="135" text-anchor="start" class="skinarch-small">Issued</text>
+<g class="skinarch-neutral"><path d="M193.33 80 V96" class="skinarch-edge"/></g>
+<text x="193.33" y="115" text-anchor="middle" class="skinarch-bold">Day 7</text>
+<text x="193.33" y="135" text-anchor="middle" class="skinarch-small">Validation due</text>
+<g class="skinarch-neutral"><path d="M730 80 V96" class="skinarch-edge"/></g>
+<text x="730" y="115" text-anchor="end" class="skinarch-bold">Day 30</text>
+<text x="730" y="135" text-anchor="end" class="skinarch-small">Hard expiry</text>
+<text x="380" y="164" text-anchor="middle" class="skinarch-small">Successful online validation renews both time windows</text>
+</svg>
