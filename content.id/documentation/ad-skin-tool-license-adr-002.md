@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-002"
 summary: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."
 description: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."
 date: 2026-12-05T21:48:17+11:00
-lastmod: 2026-12-05T21:48:17+11:00
+lastmod: 2026-12-05T22:53:21+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -12,11 +12,12 @@ showToc: true
 TocOpen: true
 ShowReadingTime: false
 ShowPostNavLinks: false
+adr_number: 2
 ---
 
 {{< architecture-navigation "adr" >}}
 
-<p class="skinarch-adr-return"><a href="/id/documentation/ad-skin-tool-license-adr/">← Kembali ke Architecture Decision Records</a></p>
+{{< adr-pager >}}
 
 ## Context
 
@@ -121,4 +122,4 @@ Pada level implementasi, proses trial, aktivasi, validasi, deaktivasi dan pemros
 
 Meskipun mekanisme tersebut telah diimplementasikan, pengujian kapasitas database terhadap concurrent requests dan peak traffic masih perlu dilakukan seiring pertumbuhan penggunaan produk.
 
-<p class="skinarch-adr-return"><a href="/id/documentation/ad-skin-tool-license-adr/">← Kembali ke Architecture Decision Records</a></p>
+{{< adr-pager >}}
