@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr"
 summary: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 description: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-05T21:48:17+11:00
+lastmod: 2026-12-06T00:39:33+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -31,11 +31,12 @@ Dalam membangun licensing backend AD Skin Tool, saya menggunakan Architecture De
 <p>Pemilihan database dan data model untuk licensing system.</p>
 <span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
 </a>
-<article class="skinarch-adr-card skinarch-adr-red">
-<div class="skinarch-adr-card-meta"><span>ADR-003</span><span class="skinarch-adr-status">In Progress</span></div>
+<a class="skinarch-adr-card skinarch-adr-red" href="/id/documentation/ad-skin-tool-license-adr-003/">
+<div class="skinarch-adr-card-meta"><span>ADR-003</span></div>
 <h2 class="skinarch-adr-card-title">IAM, SSM &amp; KMS</h2>
 <p>Access control, secret management dan cryptographic signing.</p>
-</article>
+<span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
+</a>
 <article class="skinarch-adr-card skinarch-adr-purple">
 <div class="skinarch-adr-card-meta"><span>ADR-004</span><span class="skinarch-adr-status">In Progress</span></div>
 <h2 class="skinarch-adr-card-title">Webhook &amp; Idempotency</h2>
