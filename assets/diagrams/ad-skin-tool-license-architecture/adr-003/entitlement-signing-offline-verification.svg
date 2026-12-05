@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 622" role="img" aria-label="Entitlement Signing and Offline Verification"><title>Entitlement Signing and Offline Verification</title>
+<g class="skinarch-orange"><rect x="8" y="8" width="744" height="275" rx="12" class="skinarch-group"/><text x="24" y="31" text-anchor="start" class="skinarch-title">AWS CLOUD</text></g>
+<g class="skinarch-blue"><rect x="24" y="43" width="712" height="42" rx="8" class="skinarch-node"/><text x="380" y="69" text-anchor="middle" class="skinarch-bold">DynamoDB Activation Successful</text></g>
+<g class="skinarch-neutral"><path d="M204 85 L204 108" class="skinarch-edge"/><path d="M204 108 L209 98 L199 98 Z" class="skinarch-tip"/></g>
+<g class="skinarch-orange"><rect x="24" y="108" width="330" height="88" rx="8" class="skinarch-node"/><text x="189" y="137" text-anchor="middle" class="skinarch-bold">Lambda</text><text x="189" y="157" text-anchor="middle" class="skinarch-small">Entitlement payload</text><text x="189" y="177" text-anchor="middle" class="skinarch-small">Device, dates, type</text></g>
+<g class="skinarch-red"><rect x="444" y="108" width="292" height="139" rx="8" class="skinarch-group"/><text x="590" y="131" text-anchor="middle" class="skinarch-title">AWS KMS</text><rect x="460" y="143" width="260" height="39" rx="8" class="skinarch-node"/><text x="590" y="168" text-anchor="middle" class="skinarch-bold">Private Key</text><text x="590" y="202" text-anchor="middle" class="skinarch-small">ECC_NIST_P256</text><text x="590" y="222" text-anchor="middle" class="skinarch-small">ECDSA_SHA_256</text></g>
+<g class="skinarch-neutral"><path d="M354 138 L444 138" class="skinarch-edge"/><path d="M444 138 L434 133 L434 143 Z" class="skinarch-tip"/></g>
+<text x="399" y="128" text-anchor="middle" class="skinarch-small">Sign</text>
+<g class="skinarch-red"><path d="M444 181 L354 181" class="skinarch-edge"/><path d="M354 181 L364 186 L364 176 Z" class="skinarch-tip"/></g>
+<text x="399" y="199" text-anchor="middle" class="skinarch-small">Signature</text>
+<g class="skinarch-neutral"><path d="M204 196 L204 218" class="skinarch-edge"/><path d="M204 218 L209 208 L199 208 Z" class="skinarch-tip"/></g>
+<g class="skinarch-green"><rect x="24" y="218" width="330" height="52" rx="8" class="skinarch-node"/><text x="189" y="239" text-anchor="middle" class="skinarch-bold">Signed Entitlement</text><text x="189" y="259" text-anchor="middle" class="skinarch-small">Payload + signature</text></g>
+<g class="skinarch-neutral"><path d="M204 270 L204 326" class="skinarch-edge"/><path d="M204 326 L209 316 L199 316 Z" class="skinarch-tip"/></g>
+<text x="218" y="302" text-anchor="start" class="skinarch-small">HTTPS via API Gateway</text>
+<g class="skinarch-green"><rect x="8" y="318" width="744" height="292" rx="12" class="skinarch-group"/><text x="736" y="341" text-anchor="end" class="skinarch-title">CUSTOMER PC</text></g>
+<g class="skinarch-blue"><rect x="24" y="354" width="350" height="70" rx="8" class="skinarch-node"/><text x="199" y="374" text-anchor="middle" class="skinarch-bold">Local Storage</text><text x="199" y="394" text-anchor="middle" class="skinarch-small">licensing-state.json</text><text x="199" y="414" text-anchor="middle" class="skinarch-small">Payload + signature</text></g>
+<g class="skinarch-green"><rect x="394" y="354" width="342" height="70" rx="8" class="skinarch-node"/><text x="565" y="384" text-anchor="middle" class="skinarch-bold">Pinned Public Key</text><text x="565" y="404" text-anchor="middle" class="skinarch-small">Distributed with AD Skin Tool</text></g>
+<g class="skinarch-neutral"><path d="M199 424 V442 H380 V458 M565 424 V442 H380" class="skinarch-edge"/></g>
+<g class="skinarch-green"><rect x="130" y="458" width="500" height="58" rx="8" class="skinarch-node"/><text x="380" y="482" text-anchor="middle" class="skinarch-bold">Local Verification</text><text x="380" y="502" text-anchor="middle" class="skinarch-small">Signature, device binding, expiry</text></g>
+<g class="skinarch-neutral"><path d="M380 516 V531 H199 V548 M380 531 H565 V548" class="skinarch-edge"/></g>
+<g class="skinarch-green"><rect x="24" y="548" width="350" height="42" rx="8" class="skinarch-node"/><text x="199" y="574" text-anchor="middle" class="skinarch-bold">Access Granted</text></g>
+<g class="skinarch-red"><rect x="394" y="548" width="342" height="42" rx="8" class="skinarch-node"/><text x="565" y="574" text-anchor="middle" class="skinarch-bold">Access Denied</text></g>
+<text x="380" y="601" text-anchor="middle" class="skinarch-small">Local verification requires no internet connection</text>
+</svg>
