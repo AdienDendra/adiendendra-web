@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-001"
 summary: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 description: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 date: 2026-12-03T23:50:54+11:00
-lastmod: 2026-12-04T16:52:58+11:00
+lastmod: 2026-12-05T22:53:21+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -12,11 +12,12 @@ showToc: true
 TocOpen: true
 ShowReadingTime: false
 ShowPostNavLinks: false
+adr_number: 1
 ---
 
 {{< architecture-navigation "adr" >}}
 
-<p class="skinarch-adr-return"><a href="/id/documentation/ad-skin-tool-license-adr/">← Kembali ke Architecture Decision Records</a></p>
+{{< adr-pager >}}
 
 ## Context
 
@@ -149,4 +150,4 @@ Dalam functional testing yang telah saya lakukan, licensing request umumnya memb
 
 Namun, pengujian tersebut belum mewakili concurrent requests atau peak traffic. Karena itu, konfigurasi saat ini masih perlu dievaluasi berdasarkan penggunaan produk yang sebenarnya.
 
-<p class="skinarch-adr-return"><a href="/id/documentation/ad-skin-tool-license-adr/">← Kembali ke Architecture Decision Records</a></p>
+{{< adr-pager >}}
