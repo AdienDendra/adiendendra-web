@@ -196,3 +196,26 @@
   margin: 16px 0 24px;
   font-size: .9rem;
 }
+
+/* Sequential architecture decision navigation */
+.post-content .skinarch-adr-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin: 16px 0 24px;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.post-content .skinarch-adr-pager a {
+  color: var(--primary);
+  text-decoration: none;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.post-content .skinarch-adr-pager a:hover,
+.post-content .skinarch-adr-pager a:focus-visible {
+  text-decoration: underline;
+}
+.post-content .skinarch-adr-pager-prev { text-align: left; }
+.post-content .skinarch-adr-pager-next { text-align: right; }
