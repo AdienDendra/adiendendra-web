@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Pengeditan skin weight berbasis region, visualisasi viewport, serta workflow Mirror dan Transfer dengan preview untuk Autodesk Maya."
 description = "AD Skin Tool untuk Maya 2023 sampai 2027. Bind, flood, smooth, visualisasi, mirror, dan transfer skin weights dengan kontrol region dan preview."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-11-22T19:10:02+11:00
+lastmod = 2026-12-06T22:35:50+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -23,13 +23,6 @@ ShowPostNavLinks = false
 +++
 
 AD Skin Tool menggabungkan pengeditan skin weights, pengelolaan influence, dan pemeriksaan weight dalam satu workflow Autodesk Maya. Flood berbasis region, smoothing pada komponen, dan visualisasi weight di viewport membantu proses blocking dan refinement. Mirror dan Transfer juga memiliki tahapan preview sesuai fungsi masing-masing.
-
-<div class="product-facts" aria-label="Ringkasan produk">
-  <div class="product-fact"><span>Harga</span><strong>US$25, sekali bayar</strong></div>
-  <div class="product-fact"><span>Trial</span><strong>48 jam, seluruh fitur</strong></div>
-  <div class="product-fact"><span>Lisensi</span><strong>Perpetual, maksimal dua perangkat</strong></div>
-  <div class="product-fact"><span>Kompatibilitas</span><strong>Maya 2023 sampai 2027, sesuai build</strong></div>
-</div>
 
 <div class="product-actions">
   <a class="product-download-button" href="#kompatibilitas-dan-unduhan">Download AD Skin Tool</a>
