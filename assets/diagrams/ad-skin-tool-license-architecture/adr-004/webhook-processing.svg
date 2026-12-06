@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 638" role="img" aria-label="Webhook Processing"><title>Webhook Processing</title><defs><marker id="adr004-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="currentColor"/></marker></defs>
+<g class="skinarch-blue"><rect x="235" y="8" width="290" height="58" rx="7" class="skinarch-node"/><text x="380" y="33" text-anchor="middle" class="skinarch-bold">Freemius</text><text x="380" y="52" text-anchor="middle" class="skinarch-small">payment.created + X-Signature</text></g>
+<g class="skinarch-neutral"><path d="M380 66 V90" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-purple"><rect x="235" y="90" width="290" height="43" rx="7" class="skinarch-node"/><text x="380" y="116.5" text-anchor="middle" class="skinarch-bold">API Gateway</text></g>
+<g class="skinarch-neutral"><path d="M380 133 V158" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-orange"><rect x="235" y="158" width="290" height="55" rx="7" class="skinarch-node"/><text x="380" y="181.5" text-anchor="middle" class="skinarch-bold">Lambda: HMAC Verification</text><text x="380" y="200.5" text-anchor="middle" class="skinarch-small">Secret from SSM</text></g>
+<g class="skinarch-neutral"><path d="M380 213 V237" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-orange"><rect x="235" y="237" width="290" height="49" rx="7" class="skinarch-node"/><text x="380" y="266.5" text-anchor="middle" class="skinarch-bold">Validate Event &amp; Environment</text></g>
+<g class="skinarch-neutral"><path d="M380 286 V310" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-blue"><rect x="235" y="310" width="290" height="55" rx="7" class="skinarch-node"/><text x="380" y="333.5" text-anchor="middle" class="skinarch-bold">GetItem</text><text x="380" y="352.5" text-anchor="middle" class="skinarch-small">Matching WEBHOOK marker?</text></g>
+<g class="skinarch-neutral"><path d="M380 365 V389 H180 V416" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M380 389 H580 V416" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<text x="191" y="406" text-anchor="start" class="skinarch-small">Duplicate</text>
+<text x="591" y="406" text-anchor="start" class="skinarch-small">New purchase</text>
+<g class="skinarch-green"><rect x="30" y="416" width="300" height="57" rx="7" class="skinarch-node"/><text x="180" y="440.5" text-anchor="middle" class="skinarch-bold">HTTP 200</text><text x="180" y="459.5" text-anchor="middle" class="skinarch-small">DUPLICATE</text></g>
+<g class="skinarch-purple"><rect x="430" y="416" width="300" height="57" rx="7" class="skinarch-node"/><text x="580" y="440.5" text-anchor="middle" class="skinarch-bold">Freemius License API</text><text x="580" y="459.5" text-anchor="middle" class="skinarch-small">Retrieve and validate license</text></g>
+<g class="skinarch-neutral"><path d="M580 473 V494" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-blue"><rect x="430" y="494" width="300" height="57" rx="7" class="skinarch-node"/><text x="580" y="518.5" text-anchor="middle" class="skinarch-bold">DynamoDB</text><text x="580" y="537.5" text-anchor="middle" class="skinarch-small">Atomic transaction</text></g>
+<g class="skinarch-neutral"><path d="M580 551 V573" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-green"><rect x="430" y="573" width="300" height="57" rx="7" class="skinarch-node"/><text x="580" y="597.5" text-anchor="middle" class="skinarch-bold">HTTP 200</text><text x="580" y="616.5" text-anchor="middle" class="skinarch-small">PURCHASE_RECORDED</text></g>
+</svg>
