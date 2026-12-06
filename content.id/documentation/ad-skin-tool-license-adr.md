@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr"
 summary: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 description: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-06T00:39:33+11:00
+lastmod: 2026-12-06T23:10:26+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -37,11 +37,12 @@ Dalam membangun licensing backend AD Skin Tool, saya menggunakan Architecture De
 <p>Access control, secret management dan cryptographic signing.</p>
 <span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
 </a>
-<article class="skinarch-adr-card skinarch-adr-purple">
-<div class="skinarch-adr-card-meta"><span>ADR-004</span><span class="skinarch-adr-status">In Progress</span></div>
+<a class="skinarch-adr-card skinarch-adr-purple" href="/id/documentation/ad-skin-tool-license-adr-004/">
+<div class="skinarch-adr-card-meta"><span>ADR-004</span></div>
 <h2 class="skinarch-adr-card-title">Webhook &amp; Idempotency</h2>
 <p>Menjaga konsistensi data transaksi dan menangani duplicate events.</p>
-</article>
+<span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
+</a>
 <article class="skinarch-adr-card skinarch-adr-green">
 <div class="skinarch-adr-card-meta"><span>ADR-005</span><span class="skinarch-adr-status">In Progress</span></div>
 <h2 class="skinarch-adr-card-title">Environment Isolation</h2>
