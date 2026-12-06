@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 350" role="img" aria-label="Synchronous vs Asynchronous Processing"><title>Synchronous vs Asynchronous Processing</title><defs><marker id="adr004-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="currentColor"/></marker></defs>
+<g class="skinarch-green"><text x="14" y="24" text-anchor="start" class="skinarch-title">Synchronous (current architecture)</text></g>
+<g class="skinarch-blue"><rect x="14" y="43" width="166" height="58" rx="7" class="skinarch-node"/><text x="97" y="68" text-anchor="middle" class="skinarch-bold">Freemius</text><text x="97" y="87" text-anchor="middle" class="skinarch-small">Webhook</text></g>
+<g class="skinarch-orange"><rect x="204" y="43" width="166" height="58" rx="7" class="skinarch-node"/><text x="287" y="68" text-anchor="middle" class="skinarch-bold">Lambda</text><text x="287" y="87" text-anchor="middle" class="skinarch-small">via API Gateway</text></g>
+<g class="skinarch-blue"><rect x="394" y="43" width="166" height="58" rx="7" class="skinarch-node"/><text x="477" y="68" text-anchor="middle" class="skinarch-bold">DynamoDB</text><text x="477" y="87" text-anchor="middle" class="skinarch-small">Commit</text></g>
+<g class="skinarch-neutral"><path d="M180 72 H204" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M370 72 H394" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M477 101 V129 H287 V101" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-green"><path d="M287 101 V158 H97 V101" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<text x="191" y="151" text-anchor="middle" class="skinarch-small">HTTP 200 after commit</text>
+<g class="skinarch-purple"><text x="14" y="205" text-anchor="start" class="skinarch-title">Asynchronous (SQS alternative)</text></g>
+<g class="skinarch-blue"><rect x="14" y="224" width="132" height="58" rx="7" class="skinarch-node"/><text x="80" y="249" text-anchor="middle" class="skinarch-bold">Freemius</text><text x="80" y="268" text-anchor="middle" class="skinarch-small">Webhook</text></g>
+<g class="skinarch-orange"><rect x="162" y="224" width="132" height="58" rx="7" class="skinarch-node"/><text x="228" y="249" text-anchor="middle" class="skinarch-bold">Lambda A</text><text x="228" y="268" text-anchor="middle" class="skinarch-small">via API Gateway</text></g>
+<g class="skinarch-purple"><rect x="310" y="224" width="132" height="58" rx="7" class="skinarch-node"/><text x="376" y="249" text-anchor="middle" class="skinarch-bold">SQS</text><text x="376" y="268" text-anchor="middle" class="skinarch-small">Message accepted</text></g>
+<g class="skinarch-orange"><rect x="458" y="224" width="132" height="58" rx="7" class="skinarch-node"/><text x="524" y="249" text-anchor="middle" class="skinarch-bold">Lambda B</text><text x="524" y="268" text-anchor="middle" class="skinarch-small">Worker</text></g>
+<g class="skinarch-blue"><rect x="606" y="224" width="140" height="58" rx="7" class="skinarch-node"/><text x="676" y="249" text-anchor="middle" class="skinarch-bold">DynamoDB</text><text x="676" y="268" text-anchor="middle" class="skinarch-small">Commit / failure</text></g>
+<g class="skinarch-neutral"><path d="M146 253 H162" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M294 253 H310" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M442 253 H458" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M590 253 H606" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M376 282 V307 H228 V282" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<g class="skinarch-green"><path d="M228 282 V337 H80 V282" class="skinarch-edge" marker-end="url(#adr004-arrow)"/></g>
+<text x="154" y="330" text-anchor="middle" class="skinarch-small">200 after enqueue</text>
+<text x="600" y="303" text-anchor="middle" class="skinarch-small">Independent processing</text>
+</svg>
