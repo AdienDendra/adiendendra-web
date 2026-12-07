@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr"
 summary: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 description: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-07T13:07:59+11:00
+lastmod: 2026-12-07T20:26:46+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -49,9 +49,10 @@ Dalam membangun licensing backend AD Skin Tool, saya menggunakan Architecture De
 <p>Pemisahan Development dan Production environment.</p>
 <span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
 </a>
-<article class="skinarch-adr-card skinarch-adr-pink">
-<div class="skinarch-adr-card-meta"><span>ADR-006</span><span class="skinarch-adr-status">In Progress</span></div>
+<a class="skinarch-adr-card skinarch-adr-pink" href="/id/documentation/ad-skin-tool-license-adr-006/">
+<div class="skinarch-adr-card-meta"><span>ADR-006</span></div>
 <h2 class="skinarch-adr-card-title">Monitoring &amp; Reliability</h2>
 <p>Failure handling, observability, throttling dan scaling strategy.</p>
-</article>
+<span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
+</a>
 </div>
