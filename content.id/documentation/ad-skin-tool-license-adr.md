@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr"
 summary: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 description: "Keputusan arsitektural sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-06T23:10:26+11:00
+lastmod: 2026-12-07T13:07:59+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -43,11 +43,12 @@ Dalam membangun licensing backend AD Skin Tool, saya menggunakan Architecture De
 <p>Menjaga konsistensi data transaksi dan menangani duplicate events.</p>
 <span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
 </a>
-<article class="skinarch-adr-card skinarch-adr-green">
-<div class="skinarch-adr-card-meta"><span>ADR-005</span><span class="skinarch-adr-status">In Progress</span></div>
+<a class="skinarch-adr-card skinarch-adr-green" href="/id/documentation/ad-skin-tool-license-adr-005/">
+<div class="skinarch-adr-card-meta"><span>ADR-005</span></div>
 <h2 class="skinarch-adr-card-title">Environment Isolation</h2>
 <p>Pemisahan Development dan Production environment.</p>
-</article>
+<span class="skinarch-adr-card-link">Read architecture decision <span aria-hidden="true">→</span></span>
+</a>
 <article class="skinarch-adr-card skinarch-adr-pink">
 <div class="skinarch-adr-card-meta"><span>ADR-006</span><span class="skinarch-adr-status">In Progress</span></div>
 <h2 class="skinarch-adr-card-title">Monitoring &amp; Reliability</h2>
