@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 434" role="img" aria-label="Shared Infrastructure vs Bulkhead Pattern"><title>Shared Infrastructure vs Bulkhead Pattern</title><defs><marker id="adr006-bulkhead-neutral-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-neutral" d="M0 0 L7 3.5 L0 7 Z"/></marker><marker id="adr006-bulkhead-blue-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-blue" d="M0 0 L7 3.5 L0 7 Z"/></marker><marker id="adr006-bulkhead-green-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-green" d="M0 0 L7 3.5 L0 7 Z"/></marker><marker id="adr006-bulkhead-orange-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-orange" d="M0 0 L7 3.5 L0 7 Z"/></marker><marker id="adr006-bulkhead-purple-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-purple" d="M0 0 L7 3.5 L0 7 Z"/></marker><marker id="adr006-bulkhead-red-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path class="skinarch-tip skinarch-red" d="M0 0 L7 3.5 L0 7 Z"/></marker></defs>
+<text x="185" y="26" text-anchor="middle" class="skinarch-title">Shared Infrastructure</text>
+<text x="185" y="45" text-anchor="middle" class="skinarch-small">Current architecture</text>
+<g class="skinarch-neutral"><rect x="12" y="60" width="160" height="42" rx="8" class="skinarch-node"/><text x="92" y="86" text-anchor="middle" class="skinarch-bold">Maya</text></g>
+<g class="skinarch-neutral"><rect x="198" y="60" width="160" height="42" rx="8" class="skinarch-node"/><text x="278" y="86" text-anchor="middle" class="skinarch-bold">Freemius</text></g>
+<g class="skinarch-neutral"><path d="M92 102 V118 H185 V137" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M278 102 V118 H185 V137" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-purple"><rect x="55" y="137" width="260" height="42" rx="8" class="skinarch-node"/><text x="185" y="163" text-anchor="middle" class="skinarch-bold">API Gateway</text></g>
+<text x="575" y="26" text-anchor="middle" class="skinarch-title">Bulkhead Pattern</text>
+<text x="575" y="45" text-anchor="middle" class="skinarch-small">Future alternative</text>
+<g class="skinarch-neutral"><rect x="402" y="60" width="160" height="42" rx="8" class="skinarch-node"/><text x="482" y="86" text-anchor="middle" class="skinarch-bold">Maya</text></g>
+<g class="skinarch-neutral"><rect x="588" y="60" width="160" height="42" rx="8" class="skinarch-node"/><text x="668" y="86" text-anchor="middle" class="skinarch-bold">Freemius</text></g>
+<g class="skinarch-neutral"><path d="M482 102 V118 H575 V137" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M668 102 V118 H575 V137" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-purple"><rect x="445" y="137" width="260" height="42" rx="8" class="skinarch-node"/><text x="575" y="163" text-anchor="middle" class="skinarch-bold">API Gateway</text></g>
+<g class="skinarch-neutral"><path d="M185 179 V204" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-orange"><rect x="12" y="204" width="346" height="85" rx="8" class="skinarch-node"/><text x="185" y="233.5" text-anchor="middle" class="skinarch-bold">Shared Lambda</text><text x="185" y="252.5" text-anchor="middle" class="skinarch-small">Reserved concurrency: 5</text><text x="185" y="271.5" text-anchor="middle" class="skinarch-small">All slots used by Maya</text></g>
+<g class="skinarch-neutral"><path d="M185 289 V323" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-blue"><rect x="55" y="323" width="260" height="42" rx="8" class="skinarch-node"/><text x="185" y="349" text-anchor="middle" class="skinarch-bold">DynamoDB</text></g>
+<g class="skinarch-red"><text x="185" y="391" text-anchor="middle" class="skinarch-bold">Webhook may be throttled</text></g>
+<g class="skinarch-neutral"><path d="M575 179 V191 H485 V204" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M575 191 H665 V204" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-orange"><rect x="402" y="204" width="166" height="85" rx="8" class="skinarch-node"/><text x="485" y="233.5" text-anchor="middle" class="skinarch-bold">Licensing Lambda</text><text x="485" y="252.5" text-anchor="middle" class="skinarch-small">3 slots (example)</text><text x="485" y="271.5" text-anchor="middle" class="skinarch-small">Occupied</text></g>
+<g class="skinarch-green"><rect x="582" y="204" width="166" height="85" rx="8" class="skinarch-node"/><text x="665" y="233.5" text-anchor="middle" class="skinarch-bold">Webhook Lambda</text><text x="665" y="252.5" text-anchor="middle" class="skinarch-small">2 slots (example)</text><text x="665" y="271.5" text-anchor="middle" class="skinarch-small">Available</text></g>
+<g class="skinarch-neutral"><path d="M485 289 V307 H575 V323" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-neutral"><path d="M665 289 V307 H575 V323" class="skinarch-edge" marker-end="url(#adr006-bulkhead-neutral-arrow)"/></g>
+<g class="skinarch-blue"><rect x="445" y="323" width="260" height="42" rx="8" class="skinarch-node"/><text x="575" y="349" text-anchor="middle" class="skinarch-bold">DynamoDB</text></g>
+<g class="skinarch-green"><text x="575" y="391" text-anchor="middle" class="skinarch-bold">Compute capacity isolated</text></g>
+<text x="380" y="422" text-anchor="middle" class="skinarch-small">Illustrative concurrency split. API Gateway and DynamoDB remain shared.</text>
+</svg>
