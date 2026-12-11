@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-007"
 summary: "Authoritative server time, signed entitlement dan offline trial enforcement dalam satu Maya process."
 description: "Keputusan arsitektural untuk trial 48 jam dengan validasi per Maya process dan monotonic clock."
 date: 2026-12-11T22:20:00+11:00
-lastmod: 2026-12-11T23:20:35+11:00
+lastmod: 2026-12-11T23:28:20+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -19,15 +19,11 @@ adr_number: 7
 
 {{< adr-pager >}}
 
-**Status:** Sudah diverifikasi di Development dan digabung ke main. Enhancement ini belum dirilis ke Production.
-
 ## Context
 
-Saya menyediakan trial AD Skin Tool selama 48 jam sejak customer pertama kali melakukan aktivasi. Waktu tersebut tetap berjalan meskipun Maya ditutup atau komputer dimatikan. Jadi, 48 jam di sini bukanlah akumulasi waktu penggunaan tool.
+AD Skin Tool menyediakan mode trial selama 48 jam bagi calon customer. Seluruh fitur yang tersedia pada full license juga dapat digunakan dalam mode trial, dengan perbedaan pada masa berlaku yang dibatasi hingga 48 jam sejak aktivasi pertama.
 
-Pada implementasi sebelumnya, client menggunakan system clock untuk memeriksa masa berlaku trial. Meskipun entitlement sudah ditandatangani oleh KMS dan terdapat mekanisme untuk mendeteksi clock rollback, perhitungan waktu masih bergantung pada jam komputer customer.
-
-Saya ingin memperkuat mekanisme ini tanpa mengharuskan artist terus terhubung ke internet selama bekerja di Maya.
+Durasi trial terus berjalan meskipun Maya ditutup atau komputer dimatikan. Memundurkan jam komputer tidak boleh memperpanjang masa berlaku trial. Mekanisme ini juga perlu memungkinkan artist bekerja tanpa harus terus terhubung ke internet.
 
 ## Decision Drivers
 
@@ -40,7 +36,7 @@ Saya ingin memperkuat mekanisme ini tanpa mengharuskan artist terus terhubung ke
 
 ### Local System Clock
 
-Menggunakan system clock merupakan pendekatan yang sederhana karena client dapat langsung membandingkan waktu saat ini dengan expiry yang diterima dari server. Pada implementasi sebelumnya saya juga menyimpan waktu tertinggi yang pernah tercatat untuk mendeteksi ketika jam komputer dimundurkan.
+Menggunakan system clock merupakan pendekatan yang sederhana karena client dapat langsung membandingkan waktu saat ini dengan expiry yang diterima dari server. Clock rollback dapat dideteksi dengan menyimpan nilai waktu tertinggi yang pernah tercatat.
 
 Namun, pendekatan ini masih bergantung pada waktu kalender dan state yang disimpan di komputer customer.
 
