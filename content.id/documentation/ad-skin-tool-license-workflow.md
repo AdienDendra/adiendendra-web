@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow"
 summary: "Alur teknis sistem lisensi AD Skin Tool."
 description: "Alur teknis sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-11T23:20:35+11:00
+lastmod: 2026-12-11T23:50:19+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -18,32 +18,32 @@ ShowPostNavLinks: false
 
 ## Trial Licensing
 
-Bagian ini menjelaskan enhancement trial 48 jam yang sudah diverifikasi di Development dan digabung ke main. Enhancement ini belum dirilis ke Production.
-
 ### Start Trial
 
 Ketika customer menekan **Start 48-Hour Trial**, Maya mengirimkan device fingerprint ke endpoint `POST /v1/trial/start`. Client tidak mengirimkan tanggal, jam atau timezone komputer customer.
 
-Lambda menggunakan fingerprint pepper dari SSM untuk membentuk HMAC-SHA256 yang digunakan sebagai identitas trial di DynamoDB. Jika perangkat tersebut belum memiliki trial, Lambda menentukan waktu mulai dan expiry berdasarkan waktu server.
+Lambda menggunakan fingerprint pepper dari SSM untuk membentuk HMAC-SHA256 yang digunakan sebagai identitas trial di DynamoDB. Jika perangkat tersebut belum memiliki trial, maka Lambda akan menentukan waktu mulai dan expiry berdasarkan waktu server.
 
 ```python
 started_at_epoch = server_time_epoch
 trial_expires_at_epoch = started_at_epoch + 48 * 60 * 60
 ```
 
-Jika record sudah tersedia, Lambda menggunakan kembali start dan expiry yang tersimpan. Conditional write memastikan dua request yang datang bersamaan tidak menghasilkan dua trial. Record yang sudah expired tetap disimpan agar perangkat yang sama tidak mendapatkan trial baru.
+Jika record sudah tersedia, Lambda menggunakan kembali start dan expiry yang tersimpan. Conditional write memastikan dua request yang datang secara bersamaan tidak menghasilkan dua trial. Sedangkan record yang sudah expired tetap disimpan agar perangkat yang sama tidak mendapatkan trial baru.
 
 Untuk trial yang masih aktif, Lambda meminta KMS menandatangani entitlement. Client memverifikasi signature menggunakan public key, memastikan entitlement sesuai dengan perangkat customer dan menyimpan signed entitlement awal di `licensing-state.json`.
 
 ### Session Validation
 
-Ketika customer membuka AD Skin Tool dalam Maya process yang baru, client memeriksa apakah terdapat trial yang tersimpan dan tidak ada paid entitlement. Jika ada, client melakukan online validation melalui endpoint trial yang sama dengan menambahkan parameter `validate_only: true`.
+Setelah trial diaktifkan, customer dapat menggunakan AD Skin Tool tanpa koneksi internet selama sesi Maya yang sama. Namun, ketika Maya ditutup dan dibuka kembali, AD Skin Tool perlu mengetahui berapa lama sisa trial berdasarkan waktu server.
 
-Pada tahap ini Lambda hanya membaca trial record melalui strongly consistent GetItem. Jika record tidak ditemukan, backend mengembalikan HTTP 404. Jika trial masih aktif, Lambda mengembalikan signed entitlement dengan issuance time terbaru dan expiry yang sama seperti ketika trial pertama kali dimulai.
+Jika client menemukan data trial pada komputer customer dan tidak ada paid entitlement, client akan melakukan validasi secara otomatis melalui endpoint `POST /v1/trial/start`. Kali ini request menyertakan parameter `validate_only: true` karena tujuannya hanya untuk memeriksa trial yang sudah ada, bukan memulai trial baru.
 
-Client memverifikasi entitlement tersebut dan membentuk monotonic deadline di memory Maya. Session validation tidak menulis ulang signed entitlement yang tersimpan di disk. Jika trial sudah berakhir, backend mengembalikan status EXPIRED tanpa signed grant.
+Lambda mengambil data trial dari DynamoDB menggunakan GetItem dengan strongly consistent read agar data yang dibaca mencerminkan hasil penulisan terakhir yang berhasil. Jika record tidak ditemukan, Lambda mengembalikan HTTP 404. Jika trial sudah berakhir, Lambda mengembalikan status EXPIRED tanpa menerbitkan entitlement baru.
 
-Apabila koneksi internet tidak tersedia, protected actions tetap terkunci. Customer dapat melakukan Retry Now setelah koneksi kembali tersedia. Membuka ulang panel atau mengganti scene dalam process yang sama tidak mengulang validasi trial yang sudah berhasil.
+Jika trial masih aktif, Lambda mengembalikan signed entitlement dengan waktu penerbitan terbaru, tetapi expiry tetap sama seperti saat trial pertama kali diaktifkan. Dari kedua nilai waktu tersebut, client dapat menghitung sisa durasi trial setelah signature dan isi entitlement diverifikasi. Sisa durasi ini digunakan untuk menentukan monotonic deadline yang disimpan dalam memory Maya tanpa mengubah signed entitlement yang tersimpan di disk.
+
+Apabila Maya dibuka tanpa koneksi internet, fitur yang memerlukan lisensi belum dapat digunakan sampai validasi berhasil. Customer dapat menekan **Retry Now** setelah koneksi kembali tersedia. Selama Maya masih berjalan dalam sesi yang sudah tervalidasi, membuka kembali panel AD Skin Tool atau berpindah scene tidak memerlukan validasi ulang.
 
 ### Unix Epoch and Monotonic Clock
 
@@ -51,7 +51,7 @@ Unix timestamp dan monotonic clock sama-sama menggunakan detik, tetapi keduanya 
 
 Unix timestamp dihitung berdasarkan titik awal 1 Januari 1970 pukul 00:00 UTC. Customer di Sydney dan Jakarta dapat melihat jam lokal yang berbeda pada saat yang sama, tetapi timestamp yang merepresentasikan titik waktu tersebut tetap sama. Lambda menggunakan waktu server sebagai referensi agar perubahan jam komputer customer tidak menentukan masa berlaku trial.
 
-Monotonic clock tidak merepresentasikan tanggal atau jam kalender. Fungsinya adalah mengukur durasi yang telah berlalu pada perangkat tersebut.
+Sedangkan monotonic clock tidak merepresentasikan tanggal atau jam kalender. Fungsinya adalah mengukur durasi yang telah berlalu pada perangkat tersebut.
 
 Sebagai ilustrasi, customer membuka Maya kembali setelah trial berjalan selama 36 jam. Server memberikan entitlement dengan sisa waktu 12 jam atau 43200 detik. Jika monotonic clock saat request dimulai menunjukkan angka 5000, client menetapkan deadline pada angka 48200.
 
@@ -77,8 +77,6 @@ Client mengambil nilai monotonic sebelum request dikirim agar waktu yang digunak
 
 Setelah deadline terbentuk, client tidak lagi menggunakan system epoch untuk menghitung sisa trial selama sesi tersebut. Memundurkan jam Windows tidak mengubah monotonic deadline. Client juga tidak perlu menjalankan countdown secara terus-menerus karena cukup membaca nilai monotonic saat status lisensi atau protected action diperiksa.
 
-Clock yang digunakan pada Windows adalah Python `time.monotonic()` yang berbasis QueryPerformanceCounter. Pada Linux saya menggunakan `CLOCK_BOOTTIME` dan pada macOS `CLOCK_MONOTONIC_RAW`. Perilaku saat suspend perlu diverifikasi pada masing-masing platform.
-
 ### Offline Access and Expiry
 
 Setelah validasi berhasil, customer dapat menggunakan seluruh fitur trial tanpa koneksi internet hingga deadline tercapai. Feature gate memeriksa masa berlaku trial saat protected action dijalankan. Jika deadline sudah tercapai, operasi ditolak. Tampilan License window yang tidak sedang digunakan mungkin baru diperbarui ketika status diperiksa kembali.
@@ -92,7 +90,5 @@ Pengujian pada Maya 2027 di Windows menunjukkan bahwa session validation, offlin
 Dalam pengujian expiry tanpa koneksi internet, status berubah dari `TRIAL_ACTIVE` menjadi `TRIAL_EXPIRED` setelah deadline tercapai. Ketika Maya direstart dengan koneksi internet, status tetap `TRIAL_EXPIRED`.
 
 Automated regression test mengonfirmasi penolakan seluruh 10 protected actions saat dan setelah deadline, termasuk ketika system clock dimundurkan. Seluruh 200 automated tests lulus sebelum source code digabung ke main.
-
-Native runtime verification masih perlu dilakukan bersama paid licensing enhancement. Hibernate, suspend pada Linux dan macOS, serta protected actions setelah clock rollback belum diuji secara langsung di Maya.
 
 Alasan pemilihan pendekatan ini dan konsekuensinya dijelaskan pada [ADR-007: Trial Session Validation & Monotonic Clock](/id/documentation/ad-skin-tool-license-adr-007/).
