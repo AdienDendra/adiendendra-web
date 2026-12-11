@@ -19,104 +19,94 @@ adr_number: 7
 
 {{< adr-pager >}}
 
-**Status:** Implemented in Development — acceptance testing in progress. Belum dirilis ke Production.
+**Status:** Sudah diimplementasikan di Development dan masih dalam tahap pengujian.
 
 ## Context
 
-AD Skin Tool menyediakan full-featured trial selama 48 jam sejak aktivasi pertama, satu trial per device. Trial bukan 48 jam penggunaan aktif Maya. Waktu tetap berjalan ketika tool ditutup, komputer sleep atau komputer dimatikan.
+Saya menyediakan trial AD Skin Tool selama 48 jam sejak customer pertama kali melakukan aktivasi. Waktu tersebut tetap berjalan meskipun Maya ditutup atau komputer dimatikan. Jadi, 48 jam di sini bukanlah akumulasi waktu penggunaan tool.
 
-Signed entitlement memastikan bahwa data expiry yang diterima client berasal dari backend yang dipercaya. Namun, signature tidak menjamin akurasi system clock yang digunakan untuk mengevaluasi expiry. Pada pendekatan sebelumnya, client mengevaluasi waktu kalender lokal dengan persisted high-water mark untuk mendeteksi clock rollback. Saya ingin memperkuat enforcement trial tanpa mewajibkan koneksi internet selama artist bekerja.
+Pada implementasi sebelumnya, client menggunakan system clock untuk memeriksa masa berlaku trial. Meskipun entitlement sudah ditandatangani oleh KMS dan terdapat mekanisme untuk mendeteksi clock rollback, perhitungan waktu masih bergantung pada jam komputer customer.
+
+Saya ingin memperkuat mekanisme ini tanpa mengharuskan artist terus terhubung ke internet selama bekerja di Maya.
 
 ## Decision Drivers
 
-- Mempertahankan expiry absolut 172800 detik sejak aktivasi pertama.
-- Tidak menggunakan system clock customer sebagai referensi durasi trial dalam sesi tervalidasi.
-- Mengizinkan offline usage setelah online validation berhasil.
-- Tidak menambahkan polling periodik, AWS resource atau data model baru.
-- Memisahkan trial policy dari paid licensing policy.
+- Mempertahankan durasi trial 48 jam sejak aktivasi pertama.
+- Memungkinkan penggunaan offline tanpa bergantung pada perubahan system clock.
+- Menghindari request berkala ke AWS selama satu sesi Maya.
+- Mempertahankan infrastructure dan data model yang sudah ada.
 
 ## Options Considered
 
-| Alternatif | Keuntungan | Konsekuensi |
-| --- | --- | --- |
-| Local wall clock dengan high-water mark | Dapat bekerja offline lintas sesi; sederhana | Ketergantungan terhadap clock dan state lokal yang dapat berubah |
-| Monotonic clock saja | Mengukur elapsed time tanpa dipengaruhi clock rollback biasa | Tidak memberikan referensi tanggal expiry absolut yang persisten lintas reboot |
-| Continuous online validation | Backend menentukan access setiap kali validasi | Ketergantungan internet, latency, request overhead dan gangguan workflow |
-| Server time + per-process validation + monotonic deadline | Backend menjadi source of truth; akses offline dalam sesi tervalidasi | Koneksi dibutuhkan kembali pada setiap Maya process baru |
+### Local System Clock
+
+Menggunakan system clock merupakan pendekatan yang sederhana karena client dapat langsung membandingkan waktu saat ini dengan expiry yang diterima dari server. Pada implementasi sebelumnya saya juga menyimpan waktu tertinggi yang pernah tercatat untuk mendeteksi ketika jam komputer dimundurkan.
+
+Namun, pendekatan ini masih bergantung pada waktu kalender dan state yang disimpan di komputer customer.
+
+### Monotonic Clock
+
+Monotonic clock dapat mengukur berapa lama waktu telah berlalu tanpa dipengaruhi perubahan jam kalender. Namun, counter tersebut tidak memiliki referensi tanggal yang dapat digunakan untuk menentukan kapan trial seharusnya berakhir setelah komputer dimatikan dan dinyalakan kembali.
+
+### Continuous Online Validation
+
+Alternatif lain adalah meminta backend memeriksa masa berlaku trial secara berkala atau setiap kali customer menggunakan fitur yang memerlukan lisensi. Dengan pendekatan ini, client tidak perlu mengandalkan jam lokal untuk menentukan expiry.
+
+Namun, ketergantungan terhadap koneksi internet akan mengganggu workflow artist, terutama jika koneksi tidak stabil. Pendekatan ini juga menghasilkan request tambahan ke AWS yang sebenarnya tidak diperlukan.
 
 ## Decision
 
-Saya memilih authoritative server time, signed entitlement dan monotonic deadline per Maya process. Unix timestamp dipakai karena perhitungan durasi dan perbandingan expiry dapat dilakukan dengan integer yang tidak ambigu terhadap timezone. UTC datetime dengan timezone yang eksplisit juga merupakan alternatif yang valid; epoch sendiri bukan security mechanism.
+Saya memilih untuk menggabungkan authoritative server time dengan monotonic clock. AWS menentukan kapan trial berakhir, sedangkan Maya mengukur sisa waktu selama sesi berlangsung.
 
-### Authoritative Time
+### Authoritative Server Time
 
-Lambda mengambil waktu dari server clock sendiri. Client tidak mengirimkan timestamp atau timezone dalam trial request. DynamoDB menyimpan start dan expiry yang tidak berubah selama lifecycle trial normal. KMS menandatangani entitlement aktif, termasuk issuance time, expiry dan device binding. Expired record tetap disimpan untuk mencegah trial baru pada device yang sama.
+Lambda menggunakan waktu server ketika trial dimulai. Start dan expiry disimpan sebagai Unix timestamp di DynamoDB. Client tidak perlu mengirimkan waktu lokal atau timezone kepada backend.
 
-### Local Time Enforcement
+Saya menggunakan Unix timestamp karena lebih mudah untuk melakukan perhitungan durasi dalam detik. Format ini juga merepresentasikan titik waktu yang sama meskipun customer berada di timezone yang berbeda. Unix timestamp bukan mekanisme keamanan. Kepercayaan terhadap waktu tersebut berasal dari server dan signature pada entitlement.
 
-Client memverifikasi entitlement dengan public key dan mengikat sisa waktu yang berasal dari server pada monotonic clock lokal.
+### Monotonic Clock
 
-```python
-# Conceptual representation of the implemented calculation
-remaining = signed_expiry_epoch - signed_issued_at_epoch
-deadline = monotonic_at_request_start + remaining
-remaining_now = max(0, deadline - current_monotonic)
-```
+Bayangkan customer membuka Maya kembali setelah trial berjalan selama 36 jam. Ketika validasi berhasil, server memberikan signed entitlement yang menunjukkan bahwa trial masih memiliki sisa waktu 12 jam.
 
-Monotonic reference diambil sebelum request HTTPS, sehingga waktu request ikut mengurangi budget trial secara konservatif. Deadline disimpan dalam RAM Maya, bukan sebagai timestamp persisten di disk. Perubahan system epoch tidak mengubah deadline tersebut.
+Maya kemudian menggunakan sisa waktu tersebut untuk menentukan deadline berdasarkan monotonic clock lokal. Jika nilai monotonic saat request dimulai adalah 5000, deadline menjadi 48200. Angka ini tidak menunjukkan jam atau tanggal tertentu. Client hanya perlu mengetahui apakah counter sudah mencapai deadline.
 
-Client melakukan check terhadap deadline saat status atau protected action dievaluasi, bukan dengan background countdown yang terus berjalan.
+<details class="architecture-diagram" open>
+<summary><strong>Unix Epoch &amp; Monotonic Clock</strong></summary>
+{{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/adr-007/epoch-monotonic-timeline.svg" >}}
+</details>
 
-### Per-process Session Validation
+Ketika jam komputer dimundurkan, monotonic clock tetap bergerak maju dan sisa trial tetap berkurang. Deadline disimpan dalam memory Maya. Waktu yang digunakan selama request juga diperhitungkan secara konservatif agar tidak menambah durasi trial.
 
-Aktivasi pertama tetap dilakukan secara eksplisit. Maya process baru dengan cached trial melakukan satu automatic read-only validation melalui route yang sama. Backend membaca existing trial marker, bukan membuat trial baru. Jika service tidak tersedia, protected actions tetap terkunci dan customer dapat menggunakan Retry Now. Panel reopen dan scene change dalam process yang sama tidak memerlukan trial validation baru.
+### Session Validation
 
-Paid entitlement, paid validation interval dan offline hard expiry tidak diubah oleh keputusan ini.
+Setiap Maya process baru memerlukan online validation apabila terdapat cached trial dan tidak ada paid entitlement. Jika validasi berhasil, Maya dapat bekerja secara offline hingga deadline tercapai.
+
+Saya menggunakan route trial yang sudah ada dengan mode read-only untuk mengambil record dari DynamoDB. Backend tidak membuat trial baru atau mengubah expiry ketika client melakukan session validation.
+
+Dalam process yang sama, membuka kembali panel AD Skin Tool atau mengganti scene tidak memerlukan validasi ulang. Tidak ada periodic polling untuk trial.
 
 ## Consequences
 
-- Artist dengan trial tervalidasi dapat bekerja offline selama sisa trial.
-- Memundurkan system clock tidak menambah durasi dalam sesi tersebut.
-- Fresh Maya process tidak dapat menggunakan cached trial secara offline sebelum berhasil divalidasi.
-- Setiap validasi aktif tetap membutuhkan Lambda execution, DynamoDB read dan KMS signing. Tidak ada periodic trial polling maupun write untuk session validation.
-- Clock implementation berbeda pada Windows, Linux dan macOS; suspend behaviour perlu diuji pada target host.
-- Ini bukan jaminan tamper-proof DRM. Modifikasi runtime, OS identity dan kondisi di luar threat model tetap menjadi residual risk.
+Pendekatan ini memungkinkan customer bekerja secara offline setelah validasi berhasil. Namun, customer yang membuka Maya dalam process baru harus memiliki koneksi internet sebelum dapat menggunakan fitur trial.
+
+Setiap validasi trial aktif tetap membutuhkan Lambda execution, DynamoDB read dan KMS signing. Dengan membatasi validasi pada awal sesi, saya tidak perlu menambahkan scheduler atau AWS resource baru.
+
+Mekanisme ini memperkuat perlindungan terhadap clock rollback, tetapi tidak menjadikan client sebagai sistem DRM yang sepenuhnya tahan terhadap modifikasi. Perilaku monotonic clock ketika komputer sleep atau hibernate juga perlu diuji pada setiap platform.
 
 ## Mitigation Plan
 
-Backend harus mendukung read-only session validation sebelum client baru didistribusikan. Development dan Production menggunakan endpoint, data dan signing key yang berbeda. Pengujian endpoint mismatch menunjukkan pentingnya memverifikasi runtime configuration sebelum menilai kegagalan trial.
+Jika koneksi tidak tersedia ketika Maya dibuka, protected actions tetap terkunci. Customer dapat menggunakan Retry Now setelah koneksi kembali tersedia tanpa memulai ulang trial.
 
-Koneksi yang gagal tidak memberikan trial grant. Existing marker dan expiry tidak di-reset oleh retry, reinstall package atau perubahan system clock.
+Saya juga memastikan backend mendukung read-only session validation sebelum mendistribusikan client baru. Hal ini penting karena client dan backend dari versi yang berbeda dapat memiliki request contract yang tidak kompatibel.
 
 ## Verification
 
-Pengujian pada AWS Development dan Maya 2027 Windows (Python source deployment), hingga 11 Desember 2026:
+Saya melakukan pengujian di AWS Development menggunakan Maya 2027 pada Windows. Trial berhasil divalidasi kembali setelah Maya direstart dan tetap dapat digunakan secara offline dalam sesi yang sudah tervalidasi.
 
-| Scenario | Result |
-| --- | --- |
-| Start trial dan retrieve existing record | PASS — expiry tetap 172800 detik dari start |
-| Read-only check tanpa marker | PASS — HTTP 404, TRIAL_NOT_FOUND |
-| Signed entitlement verification | PASS |
-| New Maya process online | PASS |
-| Panel reopen dan offline usage dalam sesi tervalidasi | PASS, berdasarkan pengujian pengguna |
-| New process offline, reconnect dan recovery | PASS |
-| Clock rollback hampir 24 jam | PASS — monotonic deadline tidak berubah; remaining berkurang 114.3689001 detik |
-| Sleep/resume | PASS — system elapsed 618.2990141 s; monotonic elapsed 618.3166719 s; selisih absolut 17.66 ms |
-| Shutdown/restart | PASS, berdasarkan pengujian pengguna |
-| Protected operation setelah clock rollback | Belum dikonfirmasi secara terpisah |
-| Hibernate/resume | Deferred — ruang penyimpanan tidak mencukupi |
-| Actual offline expiry dan protected action denial | Pending |
-| Native build CI | 19/19 targets PASS pada implementasi trial sebelum sinkronisasi deployment scripts |
-| Native Maya runtime verification | Pending — direncanakan bersama paid licensing enhancement |
-| Linux/macOS suspend acceptance | Pending |
+Ketika jam komputer dimundurkan, sisa trial tetap berkurang. Pengujian sleep dan resume juga menunjukkan bahwa waktu selama komputer sleep ikut diperhitungkan.
 
-Pengujian sleep/resume membuktikan perilaku pada mesin Windows yang diuji, bukan jaminan untuk seluruh host. Native CI tidak menggantikan Maya-host runtime verification.
+Pengujian actual offline expiry dan native runtime masih perlu diselesaikan. Hibernate serta pengujian suspend pada Linux dan macOS belum dilakukan.
 
-## References
-
-- [ADR-002: DynamoDB](/id/documentation/ad-skin-tool-license-adr-002/)
-- [ADR-003: IAM, SSM & KMS](/id/documentation/ad-skin-tool-license-adr-003/)
-- [ADR-005: Environment Isolation](/id/documentation/ad-skin-tool-license-adr-005/)
-- [Technical Workflow](/id/documentation/ad-skin-tool-license-workflow/)
+Penjelasan mengenai alur request dan perhitungan waktu tersedia pada [Technical Workflow](/id/documentation/ad-skin-tool-license-workflow/).
 
 {{< adr-pager >}}
