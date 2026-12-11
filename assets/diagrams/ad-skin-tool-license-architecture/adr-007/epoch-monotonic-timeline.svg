@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 478" role="img" aria-labelledby="adr007-time-title adr007-time-desc">
+<title id="adr007-time-title">From server epoch to local monotonic deadline</title>
+<desc id="adr007-time-desc">A server validates a trial with twelve hours remaining. Maya maps 43200 seconds onto its local monotonic clock. Moving the system clock backwards does not move the monotonic deadline. Network latency is omitted for illustration.</desc>
+<g class="skinarch-blue">
+<rect x="12" y="10" width="736" height="116" rx="9" class="skinarch-node"/>
+<text x="28" y="33" class="skinarch-bold">AWS | Unix epoch</text>
+<text x="28" y="53" class="skinarch-small">Absolute time from the server</text>
+<path d="M220 84 H700" class="skinarch-edge"/>
+<circle cx="220" cy="84" r="4" fill="#3b82f6"/>
+<circle cx="580" cy="84" r="5" fill="#3b82f6"/>
+<circle cx="700" cy="84" r="5" fill="#dc2626"/>
+<text x="220" y="74" text-anchor="middle" class="skinarch-small">Trial start</text>
+<text x="580" y="74" text-anchor="middle" class="skinarch-small">Validation</text>
+<text x="700" y="74" text-anchor="middle" class="skinarch-small">Expiry</text>
+<text x="220" y="105" text-anchor="middle" class="skinarch-small">1796817557</text>
+<text x="580" y="105" text-anchor="middle" class="skinarch-small">1796947157</text>
+<text x="700" y="105" text-anchor="middle" class="skinarch-small">1796990357</text>
+</g>
+<g class="skinarch-neutral">
+<path d="M380 126 V141" class="skinarch-edge"/>
+<rect x="165" y="141" width="430" height="57" rx="8" class="skinarch-node"/>
+<text x="380" y="164" text-anchor="middle" class="skinarch-bold">Transfer the duration, not the clock value</text>
+<text x="380" y="184" text-anchor="middle" class="skinarch-small">1796990357 − 1796947157 = 43200 seconds (12 hours)</text>
+<path d="M380 198 V215" class="skinarch-edge"/>
+</g>
+<g class="skinarch-orange">
+<rect x="12" y="215" width="736" height="113" rx="9" class="skinarch-node"/>
+<text x="28" y="239" class="skinarch-bold">Maya | Monotonic clock</text>
+<text x="28" y="259" class="skinarch-small">Local elapsed time</text>
+<path d="M220 283 H700" class="skinarch-edge"/>
+<circle cx="220" cy="283" r="5" fill="#d97706"/>
+<circle cx="700" cy="283" r="5" fill="#dc2626"/>
+<text x="220" y="274" text-anchor="middle" class="skinarch-small">Request start</text>
+<text x="460" y="274" text-anchor="middle" class="skinarch-small">12 hours remaining</text>
+<text x="700" y="274" text-anchor="middle" class="skinarch-small">Deadline</text>
+<text x="220" y="305" text-anchor="middle" class="skinarch-bold">5000</text>
+<text x="700" y="305" text-anchor="middle" class="skinarch-bold">48200</text>
+</g>
+<g class="skinarch-red">
+<rect x="12" y="346" width="356" height="97" rx="8" class="skinarch-node"/>
+<text x="28" y="370" class="skinarch-bold">Windows clock rollback</text>
+<path d="M32 397 H336 M190 388 L190 406" class="skinarch-edge"/>
+<path d="M190 397 H88 M88 397 l9 -5 M88 397 l9 5" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+<text x="190" y="428" text-anchor="middle" class="skinarch-small">Calendar time can move backwards</text>
+</g>
+<g class="skinarch-green">
+<rect x="392" y="346" width="356" height="97" rx="8" class="skinarch-node"/>
+<text x="408" y="370" class="skinarch-bold">Monotonic deadline stays fixed</text>
+<path d="M416 397 H724 M704 387 V407" class="skinarch-edge"/>
+<path d="M465 397 H552 M552 397 l-9 -5 M552 397 l-9 5" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+<text x="704" y="383" text-anchor="middle" class="skinarch-small">48200</text>
+<text x="570" y="428" text-anchor="middle" class="skinarch-small">Remaining time keeps decreasing</text>
+</g>
+<text x="380" y="465" text-anchor="middle" class="skinarch-small">Illustrative values at validation. Network latency is omitted.</text>
+</svg>
