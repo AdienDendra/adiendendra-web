@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow"
 summary: "Alur teknis sistem lisensi AD Skin Tool."
 description: "Alur teknis sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-11T23:50:19+11:00
+lastmod: 2026-12-11T23:58:48+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -37,11 +37,11 @@ Untuk trial yang masih aktif, Lambda meminta KMS menandatangani entitlement. Cli
 
 Setelah trial diaktifkan, customer dapat menggunakan AD Skin Tool tanpa koneksi internet selama sesi Maya yang sama. Namun, ketika Maya ditutup dan dibuka kembali, AD Skin Tool perlu mengetahui berapa lama sisa trial berdasarkan waktu server.
 
-Jika client menemukan data trial pada komputer customer dan tidak ada paid entitlement, client akan melakukan validasi secara otomatis melalui endpoint `POST /v1/trial/start`. Kali ini request menyertakan parameter `validate_only: true` karena tujuannya hanya untuk memeriksa trial yang sudah ada, bukan memulai trial baru.
+Jika Licensing Service menemukan data trial yang tersimpan pada komputer customer dan tidak ada paid entitlement, proses validasi akan dijalankan secara otomatis melalui background worker. Request dikirim ke endpoint `POST /v1/trial/start` dengan parameter `validate_only: true` karena tujuannya hanya untuk memeriksa trial yang sudah ada, bukan memulai trial baru.
 
-Lambda mengambil data trial dari DynamoDB menggunakan GetItem dengan strongly consistent read agar data yang dibaca mencerminkan hasil penulisan terakhir yang berhasil. Jika record tidak ditemukan, Lambda mengembalikan HTTP 404. Jika trial sudah berakhir, Lambda mengembalikan status EXPIRED tanpa menerbitkan entitlement baru.
+Lambda mengambil data trial dari DynamoDB menggunakan GetItem dengan strongly consistent read agar data yang dibaca berasal dari hasil penulisan terakhir yang berhasil. Jika record tidak ditemukan, maka Lambda mengembalikan HTTP 404. Dan jika trial sudah berakhir, maka Lambda mengembalikan status EXPIRED tanpa menerbitkan entitlement baru.
 
-Jika trial masih aktif, Lambda mengembalikan signed entitlement dengan waktu penerbitan terbaru, tetapi expiry tetap sama seperti saat trial pertama kali diaktifkan. Dari kedua nilai waktu tersebut, client dapat menghitung sisa durasi trial setelah signature dan isi entitlement diverifikasi. Sisa durasi ini digunakan untuk menentukan monotonic deadline yang disimpan dalam memory Maya tanpa mengubah signed entitlement yang tersimpan di disk.
+Sebaliknya, jika trial masih aktif, maka Lambda mengembalikan signed entitlement dengan waktu penerbitan terbaru, tetapi expiry tetap sama seperti saat trial pertama kali diaktifkan. Dari kedua nilai waktu tersebut, Licensing Service dapat menghitung sisa durasi trial setelah signature dan isi entitlement diverifikasi. Sisa durasi ini digunakan untuk menentukan monotonic deadline yang disimpan dalam memory Maya tanpa mengubah signed entitlement yang tersimpan di disk.
 
 Apabila Maya dibuka tanpa koneksi internet, fitur yang memerlukan lisensi belum dapat digunakan sampai validasi berhasil. Customer dapat menekan **Retry Now** setelah koneksi kembali tersedia. Selama Maya masih berjalan dalam sesi yang sudah tervalidasi, membuka kembali panel AD Skin Tool atau berpindah scene tidak memerlukan validasi ulang.
 
