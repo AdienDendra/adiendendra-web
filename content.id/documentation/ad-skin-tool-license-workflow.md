@@ -89,6 +89,8 @@ Ketika Maya ditutup dan dibuka kembali, client membentuk deadline baru berdasark
 
 Pengujian pada Maya 2027 di Windows menunjukkan bahwa session validation, offline access, reconnect, clock rollback, sleep dan restart bekerja sesuai ekspektasi. Hasil clock rollback menunjukkan bahwa remaining duration tetap berkurang meskipun jam komputer dimundurkan.
 
-Actual offline expiry dan native runtime verification masih dalam tahap pengujian. Hibernate serta suspend pada Linux dan macOS belum diuji secara langsung.
+Dalam pengujian expiry tanpa koneksi internet, status berubah dari `TRIAL_ACTIVE` menjadi `TRIAL_EXPIRED` setelah deadline tercapai. Ketika Maya direstart dengan koneksi internet, status tetap `TRIAL_EXPIRED`.
+
+Native runtime verification masih perlu dilakukan. Hibernate serta suspend pada Linux dan macOS belum diuji secara langsung.
 
 Alasan pemilihan pendekatan ini dan konsekuensinya dijelaskan pada [ADR-007: Trial Session Validation & Monotonic Clock](/id/documentation/ad-skin-tool-license-adr-007/).
