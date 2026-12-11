@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-007"
 summary: "Authoritative server time, signed entitlement dan offline trial enforcement dalam satu Maya process."
 description: "Keputusan arsitektural untuk trial 48 jam dengan validasi per Maya process dan monotonic clock."
 date: 2026-12-11T22:20:00+11:00
-lastmod: 2026-12-11T22:20:00+11:00
+lastmod: 2026-12-11T23:20:35+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -19,7 +19,7 @@ adr_number: 7
 
 {{< adr-pager >}}
 
-**Status:** Sudah diimplementasikan di Development dan masih dalam tahap pengujian.
+**Status:** Sudah diverifikasi di Development dan digabung ke main. Enhancement ini belum dirilis ke Production.
 
 ## Context
 
@@ -107,7 +107,9 @@ Ketika jam komputer dimundurkan, sisa trial tetap berkurang. Pengujian sleep dan
 
 Saya juga membiarkan trial berjalan hingga berakhir tanpa koneksi internet. Sebelum deadline, status trial masih aktif. Setelah deadline tercapai, client menampilkan status expired. Ketika Maya dibuka kembali dengan koneksi internet, backend mengonfirmasi bahwa trial sudah berakhir.
 
-Native runtime verification masih perlu dilakukan. Hibernate serta pengujian suspend pada Linux dan macOS belum dilakukan.
+Automated regression test juga mengonfirmasi bahwa seluruh 10 protected actions ditolak saat deadline tercapai, meskipun system clock dimundurkan. Sebanyak 200 automated tests lulus sebelum source code digabung ke main pada 11 Desember 2026.
+
+Native runtime verification masih perlu dilakukan bersama perubahan paid licensing berikutnya. Hibernate, suspend pada Linux dan macOS, serta pengujian langsung protected actions setelah clock rollback di Maya belum dilakukan.
 
 Penjelasan mengenai alur request dan perhitungan waktu tersedia pada [Technical Workflow](/id/documentation/ad-skin-tool-license-workflow/).
 
