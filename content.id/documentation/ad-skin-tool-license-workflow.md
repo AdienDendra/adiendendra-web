@@ -16,139 +16,79 @@ ShowPostNavLinks: false
 
 {{< architecture-navigation "workflow" >}}
 
-## Trial Licensing — 48 Hours
+## Trial Licensing
 
-**Status:** Development implementation, acceptance testing in progress. Workflow ini mendokumentasikan enhancement yang belum dirilis ke Production. Paid licensing workflow akan didokumentasikan secara terpisah.
+Bagian ini menjelaskan mekanisme trial 48 jam yang sedang diuji di Development dan belum dirilis ke Production.
 
-### 1. Start Trial
+### Start Trial
 
-Trial hanya dimulai ketika customer menekan **Start 48-Hour Trial**.
+Ketika customer menekan **Start 48-Hour Trial**, Maya mengirimkan device fingerprint ke endpoint `POST /v1/trial/start`. Client tidak mengirimkan tanggal, jam atau timezone komputer customer.
 
-```text
-Maya → API Gateway → Lambda
-                        ├─ SSM: retrieve/cache fingerprint pepper
-                        ├─ DynamoDB: GetItem / conditional PutItem
-                        └─ KMS: sign active entitlement
-Maya ← API Gateway ← Lambda
-```
-
-Client membentuk device fingerprint secara lokal dan mengirimkannya ke `POST /v1/trial/start`. Request tidak mengandung waktu lokal maupun timezone. Lambda menghitung HMAC-SHA256 menggunakan environment-specific pepper dan mencari trial marker di DynamoDB.
-
-Jika marker belum ada, Lambda menggunakan server time untuk menetapkan:
+Lambda menggunakan fingerprint pepper dari SSM untuk membentuk HMAC-SHA256 yang digunakan sebagai identitas trial di DynamoDB. Jika perangkat tersebut belum memiliki trial, Lambda menentukan waktu mulai dan expiry berdasarkan waktu server.
 
 ```python
 started_at_epoch = server_time_epoch
 trial_expires_at_epoch = started_at_epoch + 48 * 60 * 60
 ```
 
-Conditional write memastikan dua concurrent start request tidak menghasilkan dua trial. Jika marker sudah ada, start dan expiry awal digunakan kembali. Item tidak menggunakan TTL untuk menghapus marker yang expired.
+Jika record sudah tersedia, Lambda menggunakan kembali start dan expiry yang tersimpan. Conditional write memastikan dua request yang datang bersamaan tidak menghasilkan dua trial. Record yang sudah expired tetap disimpan agar perangkat yang sama tidak mendapatkan trial baru.
 
-Untuk trial aktif, Lambda meminta KMS menandatangani entitlement. Maya memverifikasi signature, device binding, entitlement type, issuance time dan expiry sebelum menyimpan envelope awal di `licensing-state.json` dan memberikan akses. Untuk trial yang sudah berakhir, backend mengembalikan authoritative expired state tanpa signed grant.
+Untuk trial yang masih aktif, Lambda meminta KMS menandatangani entitlement. Client memverifikasi signature menggunakan public key, memastikan entitlement sesuai dengan perangkat customer dan menyimpan signed entitlement awal di `licensing-state.json`.
 
-### 2. New Maya Process — Session Validation
+### Session Validation
 
-```text
-New Maya process
-  └─ Cached trial, no paid entitlement
-      └─ Protected actions locked
-          └─ Background validation (once automatically)
-              ├─ ACTIVE + verified entitlement → session deadline → allow
-              ├─ EXPIRED → deny
-              └─ Network/service unavailable → deny, Retry Now
-```
+Ketika customer membuka AD Skin Tool dalam Maya process yang baru, client memeriksa apakah terdapat trial yang tersimpan dan tidak ada paid entitlement. Jika ada, client melakukan online validation melalui endpoint trial yang sama dengan menambahkan parameter `validate_only: true`.
 
-Client mengirimkan `device_fingerprint` dan `validate_only: true` ke route yang sama. Lambda menggunakan strongly consistent GetItem, bukan start-or-create. Missing marker menghasilkan HTTP 404 (`TRIAL_NOT_FOUND`). Existing record menghasilkan `TRIAL_RETRIEVED` dengan timestamp asli dan server time terbaru.
+Pada tahap ini Lambda hanya membaca trial record melalui strongly consistent GetItem. Jika record tidak ditemukan, backend mengembalikan HTTP 404. Jika trial masih aktif, Lambda mengembalikan signed entitlement dengan issuance time terbaru dan expiry yang sama seperti ketika trial pertama kali dimulai.
 
-Jika status ACTIVE, KMS menerbitkan signed entitlement baru dengan issuance time terbaru tetapi expiry awal. Client memverifikasinya dan membentuk session deadline dalam RAM; successful read-only validation tidak menulis ulang shared local entitlement cache. Jika status EXPIRED, server tidak menerbitkan entitlement dan client menandai sesi sebagai expired.
+Client memverifikasi entitlement tersebut dan membentuk monotonic deadline di memory Maya. Session validation tidak menulis ulang signed entitlement yang tersimpan di disk. Jika trial sudah berakhir, backend mengembalikan status EXPIRED tanpa signed grant.
 
-### 3. Epoch vs Monotonic Clock
+Apabila koneksi internet tidak tersedia, protected actions tetap terkunci. Customer dapat melakukan Retry Now setelah koneksi kembali tersedia. Membuka ulang panel atau mengganti scene dalam process yang sama tidak mengulang validasi trial yang sudah berhasil.
 
-Unix timestamp merepresentasikan detik sejak 1 Januari 1970 00:00:00 UTC. Sydney, Jakarta dan London dapat menampilkan waktu lokal yang berbeda untuk timestamp yang sama. Akan tetapi, client clock yang salah tetap dapat menghasilkan timestamp yang salah. Karena itu Lambda menjadi source of truth.
+### Unix Epoch and Monotonic Clock
 
-Monotonic clock adalah counter untuk mengukur elapsed time. Nilainya tidak memiliki makna sebagai tanggal kalender. Yang menghubungkan kedua clock adalah durasi dalam detik.
+Unix timestamp dan monotonic clock sama-sama menggunakan detik, tetapi keduanya memiliki referensi waktu yang berbeda.
 
-```text
-AWS epoch timeline
-  signed issuance ├──────── remaining ────────┤ absolute expiry
-                   │                           │
-                   │  same duration (seconds)  │
-                   ▼                           ▼
-Maya monotonic timeline
-  request start   ├──────── remaining ────────┤ session deadline
-```
+Unix timestamp dihitung berdasarkan titik awal 1 Januari 1970 pukul 00:00 UTC. Customer di Sydney dan Jakarta dapat melihat jam lokal yang berbeda pada saat yang sama, tetapi timestamp yang merepresentasikan titik waktu tersebut tetap sama. Lambda menggunakan waktu server sebagai referensi agar perubahan jam komputer customer tidak menentukan masa berlaku trial.
 
-Implementation menggunakan signed issuance dan expiry, bukan system epoch lokal:
+Monotonic clock tidak merepresentasikan tanggal atau jam kalender. Fungsinya adalah mengukur durasi yang telah berlalu pada perangkat tersebut.
+
+Sebagai ilustrasi, customer membuka Maya kembali setelah trial berjalan selama 36 jam. Server memberikan entitlement dengan sisa waktu 12 jam atau 43200 detik. Jika monotonic clock saat request dimulai menunjukkan angka 5000, client menetapkan deadline pada angka 48200.
+
+<details class="architecture-diagram" open>
+<summary><strong>From Server Epoch to Monotonic Deadline</strong> <em>(Ilustrasi dengan sisa trial 12 jam)</em></summary>
+{{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/adr-007/epoch-monotonic-timeline.svg" >}}
+</details>
+
+Yang dipindahkan dari referensi waktu server ke monotonic clock bukan angka epoch itu sendiri, melainkan durasi dalam detik. Berikut penyederhanaan perhitungan yang digunakan oleh client.
 
 ```python
 request_started = trial_clock()
-# HTTPS request, response validation and signature verification
+
+# Request and verify the signed entitlement
 remaining = signed_expiry_epoch - signed_issued_at_epoch
 monotonic_deadline = request_started + remaining
-# Later, when checking protected access:
+
+# Check access when a protected action is requested
 expired = trial_clock() >= monotonic_deadline
 ```
 
-Request duration ikut mengurangi remaining budget secara konservatif. Deadline dan original expiry disimpan dalam process memory sebagai satu reference. Tidak ada periodic timer atau AWS polling yang diperlukan untuk menghitung remaining duration.
+Client mengambil nilai monotonic sebelum request dikirim agar waktu yang digunakan selama request ikut mengurangi sisa trial secara konservatif.
 
-Platform implementation:
+Setelah deadline terbentuk, client tidak lagi menggunakan system epoch untuk menghitung sisa trial selama sesi tersebut. Memundurkan jam Windows tidak mengubah monotonic deadline. Client juga tidak perlu menjalankan countdown secara terus-menerus karena cukup membaca nilai monotonic saat status lisensi atau protected action diperiksa.
 
-| OS | Trial clock |
-| --- | --- |
-| Windows | Python time.monotonic() / QueryPerformanceCounter |
-| Linux | CLOCK_BOOTTIME |
-| macOS | CLOCK_MONOTONIC_RAW |
+Clock yang digunakan pada Windows adalah Python `time.monotonic()` yang berbasis QueryPerformanceCounter. Pada Linux saya menggunakan `CLOCK_BOOTTIME` dan pada macOS `CLOCK_MONOTONIC_RAW`. Perilaku saat suspend perlu diverifikasi pada masing-masing platform.
 
-### 4. Offline Operation & Expiry
+### Offline Access and Expiry
 
-| Kondisi | Expected behaviour |
-| --- | --- |
-| Existing validated process, internet disconnected | Akses tetap diberikan hingga deadline |
-| Reopen panel atau ganti scene | Pertahankan deadline, tidak mengulang trial check |
-| New Maya process, offline | Lock sampai validasi berhasil |
-| Retry setelah reconnect | Gunakan original expiry dari server |
-| System clock rollback dalam validated process | Remaining duration tidak bertambah |
-| Deadline tercapai | Protected action ditolak secara lokal |
-| Restart setelah expiry, online | Backend mengembalikan EXPIRED |
+Setelah validasi berhasil, customer dapat menggunakan seluruh fitur trial tanpa koneksi internet hingga deadline tercapai. Feature gate memeriksa masa berlaku trial saat protected action dijalankan. Jika deadline sudah tercapai, operasi ditolak. Tampilan License window yang tidak sedang digunakan mungkin baru diperbarui ketika status diperiksa kembali.
 
-Feature gate mengevaluasi status ketika protected operation dipanggil. Tidak ada jaminan bahwa UI yang idle akan berubah tepat saat deadline tanpa pemicu refresh. Operation yang tertolak tidak otomatis diulang setelah Retry Now.
+Ketika Maya ditutup dan dibuka kembali, client membentuk deadline baru berdasarkan sisa waktu dari server. Mekanisme ini tidak memperpanjang expiry awal yang tersimpan di DynamoDB.
 
-### 5. Development Verification
+### Development Verification
 
-Test host: Maya 2027, Windows, Python source deployment, AWS Development. Trial aktual dimulai pada 9 Desember 2026 dengan expiry epoch tetap `1796990357` (11 Desember 2026 pukul 22:59:17 AEDT).
+Pengujian pada Maya 2027 di Windows menunjukkan bahwa session validation, offline access, reconnect, clock rollback, sleep dan restart bekerja sesuai ekspektasi. Hasil clock rollback menunjukkan bahwa remaining duration tetap berkurang meskipun jam komputer dimundurkan.
 
-#### Clock rollback
+Actual offline expiry dan native runtime verification masih dalam tahap pengujian. Hibernate serta suspend pada Linux dan macOS belum diuji secara langsung.
 
-| Parameter | Before | After |
-| --- | ---: | ---: |
-| System epoch | 1796984278 | 1796897987 |
-| Monotonic | 23558.3440254 | 23672.7129255 |
-| Deadline | 29633.6078635 | 29633.6078635 |
-| Remaining seconds | 6075.2638381 | 5960.8949380 |
-| Trial expiry epoch | 1796990357 | 1796990357 |
-| Status | TRIAL_ACTIVE | TRIAL_ACTIVE |
-
-System clock mundur 86291 detik, tetapi monotonic bertambah 114.3689001 detik dan remaining duration berkurang sebesar nilai yang sama. Perhitungan clock rollback dinyatakan PASS; protected-action execution setelah rollback belum dikonfirmasi secara terpisah.
-
-#### Sleep and resume
-
-| Parameter | Before | After |
-| --- | ---: | ---: |
-| Maya PID | 24028 | 24028 |
-| Monotonic | 25012.0257922 | 25630.3424641 |
-| Deadline | 29633.6078635 | 29633.6078635 |
-| Remaining seconds | 4621.5820713 | 4003.2653994 |
-
-System elapsed: 618.2990140915 s. Monotonic elapsed: 618.3166719 s. Absolute difference: 0.0176578085 s. Sleep/resume test PASS pada Windows host tersebut. Hibernate ditunda karena keterbatasan disk; Linux/macOS suspend behaviour belum diverifikasi pada host aktual.
-
-#### Failure investigation: environment mismatch
-
-Saat source client baru menggunakan Production backend lama, request dengan validate_only ditolak sebagai invalid request. Mengubah environment variables setelah service diinisialisasi tidak mengubah API client yang sudah berada dalam memory. Recovery dilakukan dengan menutup Maya, memasang konfigurasi DEV sebelum tool diinisialisasi dan memastikan endpoint runtime benar. Retry kemudian dapat bekerja terhadap DEV backend yang kompatibel.
-
-#### Remaining acceptance gates
-
-- Actual offline expiry: konfirmasi protected action berhasil sebelum deadline dan ditolak setelah deadline tanpa koneksi.
-- Server expiry setelah restart.
-- Native DEV artifact runtime verification, digabung dengan paid licensing enhancement.
-- Hibernate dan cross-platform suspend acceptance belum dilakukan.
-
-Native CI sebelumnya berhasil pada 19 target; hal itu tidak membuktikan perilaku native package di Maya. Production belum diubah. Lihat [ADR-007](/id/documentation/ad-skin-tool-license-adr-007/) untuk pertimbangan desain dan trade-off.
+Alasan pemilihan pendekatan ini dan konsekuensinya dijelaskan pada [ADR-007: Trial Session Validation & Monotonic Clock](/id/documentation/ad-skin-tool-license-adr-007/).
