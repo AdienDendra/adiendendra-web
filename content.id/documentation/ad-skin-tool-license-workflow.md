@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow"
 summary: "Alur teknis sistem lisensi AD Skin Tool."
 description: "Alur teknis sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-11T22:20:00+11:00
+lastmod: 2026-12-11T23:20:35+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -18,7 +18,7 @@ ShowPostNavLinks: false
 
 ## Trial Licensing
 
-Bagian ini menjelaskan mekanisme trial 48 jam yang sedang diuji di Development dan belum dirilis ke Production.
+Bagian ini menjelaskan enhancement trial 48 jam yang sudah diverifikasi di Development dan digabung ke main. Enhancement ini belum dirilis ke Production.
 
 ### Start Trial
 
@@ -91,6 +91,8 @@ Pengujian pada Maya 2027 di Windows menunjukkan bahwa session validation, offlin
 
 Dalam pengujian expiry tanpa koneksi internet, status berubah dari `TRIAL_ACTIVE` menjadi `TRIAL_EXPIRED` setelah deadline tercapai. Ketika Maya direstart dengan koneksi internet, status tetap `TRIAL_EXPIRED`.
 
-Native runtime verification masih perlu dilakukan. Hibernate serta suspend pada Linux dan macOS belum diuji secara langsung.
+Automated regression test mengonfirmasi penolakan seluruh 10 protected actions saat dan setelah deadline, termasuk ketika system clock dimundurkan. Seluruh 200 automated tests lulus sebelum source code digabung ke main.
+
+Native runtime verification masih perlu dilakukan bersama paid licensing enhancement. Hibernate, suspend pada Linux dan macOS, serta protected actions setelah clock rollback belum diuji secara langsung di Maya.
 
 Alasan pemilihan pendekatan ini dan konsekuensinya dijelaskan pada [ADR-007: Trial Session Validation & Monotonic Clock](/id/documentation/ad-skin-tool-license-adr-007/).
