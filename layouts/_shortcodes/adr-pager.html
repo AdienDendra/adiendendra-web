@@ -1,6 +1,6 @@
 {{- $number := int .Page.Params.adr_number -}}
-{{- if or (lt $number 1) (gt $number 6) -}}
-  {{- errorf "Invalid adr_number at %s (expected 1 to 6)" .Position -}}
+{{- if or (lt $number 1) (gt $number 7) -}}
+  {{- errorf "Invalid adr_number at %s (expected 1 to 7)" .Position -}}
 {{- end -}}
 {{- $indexURL := "documentation/ad-skin-tool-license-adr/" | relLangURL -}}
 {{- $indexLabel := "Kembali ke Architecture Decision Records" -}}
@@ -17,7 +17,7 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if lt $number 6 -}}
+{{- if lt $number 7 -}}
   {{- $next := int (add $number 1) -}}
   {{- with .Page.Site.GetPage (printf "/documentation/ad-skin-tool-license-adr-%03d" $next) -}}
     {{- if not .Draft -}}
