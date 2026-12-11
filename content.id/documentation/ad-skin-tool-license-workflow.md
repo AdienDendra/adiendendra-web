@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow"
 summary: "Alur teknis sistem lisensi AD Skin Tool."
 description: "Alur teknis sistem lisensi AD Skin Tool."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-11T23:58:48+11:00
+lastmod: 2026-12-12T00:00:03+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -43,7 +43,7 @@ Lambda mengambil data trial dari DynamoDB menggunakan GetItem dengan strongly co
 
 Sebaliknya, jika trial masih aktif, maka Lambda mengembalikan signed entitlement dengan waktu penerbitan terbaru, tetapi expiry tetap sama seperti saat trial pertama kali diaktifkan. Dari kedua nilai waktu tersebut, Licensing Service dapat menghitung sisa durasi trial setelah signature dan isi entitlement diverifikasi. Sisa durasi ini digunakan untuk menentukan monotonic deadline yang disimpan dalam memory Maya tanpa mengubah signed entitlement yang tersimpan di disk.
 
-Apabila Maya dibuka tanpa koneksi internet, fitur yang memerlukan lisensi belum dapat digunakan sampai validasi berhasil. Customer dapat menekan **Retry Now** setelah koneksi kembali tersedia. Selama Maya masih berjalan dalam sesi yang sudah tervalidasi, membuka kembali panel AD Skin Tool atau berpindah scene tidak memerlukan validasi ulang.
+Apabila Maya dibuka tanpa koneksi internet, maka fitur yang memerlukan lisensi belum dapat digunakan sampai validasi berhasil. Customer dapat menekan **Retry Now** setelah koneksi kembali tersedia. Selama Maya masih berjalan dalam sesi yang sudah tervalidasi, membuka kembali panel AD Skin Tool atau berpindah scene, tool tidak memerlukan validasi ulang.
 
 ### Unix Epoch and Monotonic Clock
 
