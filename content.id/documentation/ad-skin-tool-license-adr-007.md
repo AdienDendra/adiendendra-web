@@ -105,7 +105,9 @@ Saya melakukan pengujian di AWS Development menggunakan Maya 2027 pada Windows. 
 
 Ketika jam komputer dimundurkan, sisa trial tetap berkurang. Pengujian sleep dan resume juga menunjukkan bahwa waktu selama komputer sleep ikut diperhitungkan.
 
-Pengujian actual offline expiry dan native runtime masih perlu diselesaikan. Hibernate serta pengujian suspend pada Linux dan macOS belum dilakukan.
+Saya juga membiarkan trial berjalan hingga berakhir tanpa koneksi internet. Sebelum deadline, status trial masih aktif. Setelah deadline tercapai, client menampilkan status expired. Ketika Maya dibuka kembali dengan koneksi internet, backend mengonfirmasi bahwa trial sudah berakhir.
+
+Native runtime verification masih perlu dilakukan. Hibernate serta pengujian suspend pada Linux dan macOS belum dilakukan.
 
 Penjelasan mengenai alur request dan perhitungan waktu tersedia pada [Technical Workflow](/id/documentation/ad-skin-tool-license-workflow/).
 
