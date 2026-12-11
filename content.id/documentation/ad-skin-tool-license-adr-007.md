@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-007"
 summary: "Authoritative server time, signed entitlement dan offline trial enforcement dalam satu Maya process."
 description: "Keputusan arsitektural untuk trial 48 jam dengan validasi per Maya process dan monotonic clock."
 date: 2026-12-11T22:20:00+11:00
-lastmod: 2026-12-11T23:28:20+11:00
+lastmod: 2026-12-11T23:40:29+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -23,7 +23,7 @@ adr_number: 7
 
 AD Skin Tool menyediakan mode trial selama 48 jam bagi calon customer. Seluruh fitur yang tersedia pada full license juga dapat digunakan dalam mode trial, dengan perbedaan pada masa berlaku yang dibatasi hingga 48 jam sejak aktivasi pertama.
 
-Durasi trial terus berjalan meskipun Maya ditutup atau komputer dimatikan. Memundurkan jam komputer tidak boleh memperpanjang masa berlaku trial. Mekanisme ini juga perlu memungkinkan artist bekerja tanpa harus terus terhubung ke internet.
+Durasi trial terus berjalan meskipun Maya ditutup atau komputer dimatikan. Memundurkan jam komputer tidak akan memperpanjang masa berlaku trial. Mekanisme ini juga menguntungkan artist karena pekerjaan tidak harus terus terhubung ke internet.
 
 ## Decision Drivers
 
@@ -36,9 +36,7 @@ Durasi trial terus berjalan meskipun Maya ditutup atau komputer dimatikan. Memun
 
 ### Local System Clock
 
-Menggunakan system clock merupakan pendekatan yang sederhana karena client dapat langsung membandingkan waktu saat ini dengan expiry yang diterima dari server. Clock rollback dapat dideteksi dengan menyimpan nilai waktu tertinggi yang pernah tercatat.
-
-Namun, pendekatan ini masih bergantung pada waktu kalender dan state yang disimpan di komputer customer.
+Menggunakan system clock merupakan pendekatan yang sederhana karena client dapat langsung membandingkan waktu saat ini dengan expiry yang diterima dari server. Clock rollback dapat dideteksi dengan menyimpan nilai waktu tertinggi yang pernah tercatat. Namun, pendekatan ini masih bergantung pada waktu kalender dan state yang disimpan di komputer customer.
 
 ### Monotonic Clock
 
@@ -46,9 +44,7 @@ Monotonic clock dapat mengukur berapa lama waktu telah berlalu tanpa dipengaruhi
 
 ### Continuous Online Validation
 
-Alternatif lain adalah meminta backend memeriksa masa berlaku trial secara berkala atau setiap kali customer menggunakan fitur yang memerlukan lisensi. Dengan pendekatan ini, client tidak perlu mengandalkan jam lokal untuk menentukan expiry.
-
-Namun, ketergantungan terhadap koneksi internet akan mengganggu workflow artist, terutama jika koneksi tidak stabil. Pendekatan ini juga menghasilkan request tambahan ke AWS yang sebenarnya tidak diperlukan.
+Alternatif lain adalah meminta backend memeriksa masa berlaku trial secara berkala atau setiap kali customer menggunakan fitur yang memerlukan lisensi. Dengan pendekatan ini, client tidak perlu mengandalkan jam lokal untuk menentukan expiry. Namun, ketergantungan terhadap koneksi internet akan mengganggu workflow artist, terutama jika koneksi tidak stabil. Pendekatan ini juga menghasilkan request tambahan ke AWS yang sebenarnya tidak diperlukan.
 
 ## Decision
 
@@ -58,11 +54,11 @@ Saya memilih untuk menggabungkan authoritative server time dengan monotonic cloc
 
 Lambda menggunakan waktu server ketika trial dimulai. Start dan expiry disimpan sebagai Unix timestamp di DynamoDB. Client tidak perlu mengirimkan waktu lokal atau timezone kepada backend.
 
-Saya menggunakan Unix timestamp karena lebih mudah untuk melakukan perhitungan durasi dalam detik. Format ini juga merepresentasikan titik waktu yang sama meskipun customer berada di timezone yang berbeda. Unix timestamp bukan mekanisme keamanan. Kepercayaan terhadap waktu tersebut berasal dari server dan signature pada entitlement.
+Saya menggunakan Unix timestamp karena lebih mudah untuk melakukan perhitungan durasi dalam detik. Format ini juga merepresentasikan titik waktu yang sama meskipun customer berada di timezone yang berbeda. Unix timestamp bukan mekanisme keamanan. Melainkan waktu yang berasal dari server dan signature pada entitlement.
 
 ### Monotonic Clock
 
-Bayangkan customer membuka Maya kembali setelah trial berjalan selama 36 jam. Ketika validasi berhasil, server memberikan signed entitlement yang menunjukkan bahwa trial masih memiliki sisa waktu 12 jam.
+Sebagai ilustrasi, calon customer membuka Maya kembali setelah trial berjalan selama 36 jam. Ketika validasi berhasil, server memberikan signed entitlement yang menunjukkan bahwa trial masih memiliki sisa waktu 12 jam.
 
 Maya kemudian menggunakan sisa waktu tersebut untuk menentukan deadline berdasarkan monotonic clock lokal. Jika nilai monotonic saat request dimulai adalah 5000, deadline menjadi 48200. Angka ini tidak menunjukkan jam atau tanggal tertentu. Client hanya perlu mengetahui apakah counter sudah mencapai deadline.
 
@@ -77,7 +73,7 @@ Ketika jam komputer dimundurkan, monotonic clock tetap bergerak maju dan sisa tr
 
 Setiap Maya process baru memerlukan online validation apabila terdapat cached trial dan tidak ada paid entitlement. Jika validasi berhasil, Maya dapat bekerja secara offline hingga deadline tercapai.
 
-Saya menggunakan route trial yang sudah ada dengan mode read-only untuk mengambil record dari DynamoDB. Backend tidak membuat trial baru atau mengubah expiry ketika client melakukan session validation.
+Saya menggunakan route trial yang sudah ada dengan mode read-only untuk mengambil record dari DynamoDB. Dan backend tidak membuat trial baru atau mengubah expiry ketika client melakukan session validation.
 
 Dalam process yang sama, membuka kembali panel AD Skin Tool atau mengganti scene tidak memerlukan validasi ulang. Tidak ada periodic polling untuk trial.
 
@@ -87,8 +83,6 @@ Pendekatan ini memungkinkan customer bekerja secara offline setelah validasi ber
 
 Setiap validasi trial aktif tetap membutuhkan Lambda execution, DynamoDB read dan KMS signing. Dengan membatasi validasi pada awal sesi, saya tidak perlu menambahkan scheduler atau AWS resource baru.
 
-Mekanisme ini memperkuat perlindungan terhadap clock rollback, tetapi tidak menjadikan client sebagai sistem DRM yang sepenuhnya tahan terhadap modifikasi. Perilaku monotonic clock ketika komputer sleep atau hibernate juga perlu diuji pada setiap platform.
-
 ## Mitigation Plan
 
 Jika koneksi tidak tersedia ketika Maya dibuka, protected actions tetap terkunci. Customer dapat menggunakan Retry Now setelah koneksi kembali tersedia tanpa memulai ulang trial.
@@ -97,16 +91,10 @@ Saya juga memastikan backend mendukung read-only session validation sebelum mend
 
 ## Verification
 
-Saya melakukan pengujian di AWS Development menggunakan Maya 2027 pada Windows. Trial berhasil divalidasi kembali setelah Maya direstart dan tetap dapat digunakan secara offline dalam sesi yang sudah tervalidasi.
-
-Ketika jam komputer dimundurkan, sisa trial tetap berkurang. Pengujian sleep dan resume juga menunjukkan bahwa waktu selama komputer sleep ikut diperhitungkan.
+Saya melakukan pengujian di AWS Development menggunakan Maya 2027 pada Windows. Trial berhasil divalidasi kembali setelah Maya direstart dan tetap dapat digunakan secara offline dalam sesi yang sudah tervalidasi. Ketika jam komputer dimundurkan, sisa trial tetap berkurang. Pengujian sleep dan resume juga menunjukkan bahwa waktu selama komputer sleep ikut diperhitungkan.
 
 Saya juga membiarkan trial berjalan hingga berakhir tanpa koneksi internet. Sebelum deadline, status trial masih aktif. Setelah deadline tercapai, client menampilkan status expired. Ketika Maya dibuka kembali dengan koneksi internet, backend mengonfirmasi bahwa trial sudah berakhir.
 
-Automated regression test juga mengonfirmasi bahwa seluruh 10 protected actions ditolak saat deadline tercapai, meskipun system clock dimundurkan. Sebanyak 200 automated tests lulus sebelum source code digabung ke main pada 11 Desember 2026.
-
-Native runtime verification masih perlu dilakukan bersama perubahan paid licensing berikutnya. Hibernate, suspend pada Linux dan macOS, serta pengujian langsung protected actions setelah clock rollback di Maya belum dilakukan.
-
-Penjelasan mengenai alur request dan perhitungan waktu tersedia pada [Technical Workflow](/id/documentation/ad-skin-tool-license-workflow/).
+Penjelasan mengenai alur request dan perhitungan waktu tersedia pada [Technical Workflow](https://adiendendra.com/id/documentation/ad-skin-tool-license-workflow/).
 
 {{< adr-pager >}}
