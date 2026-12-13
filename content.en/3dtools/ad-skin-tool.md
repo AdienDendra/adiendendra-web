@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Region-based skin-weight editing, viewport inspection, and preview-driven Mirror and Transfer workflows for Autodesk Maya."
 description = "AD Skin Tool for Maya 2023 to 2027. Bind, flood, smooth, inspect, mirror, and transfer skin weights with region-based controls and previews."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-06T22:35:50+11:00
+lastmod = 2026-12-13T20:53:07+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -73,11 +73,13 @@ More demonstrations of [Mirror, Transfer, and Smooth](/en/documentation/ad-skin-
 
 ## Pricing, Trial, and Licence
 
-AD Skin Tool costs **US$25** as a one-time purchase with a **perpetual Individual licence**. Each licence supports up to **two personal devices**. There is no subscription. Future major versions of AD Skin Tool may be sold separately.
+A one-time payment of **US$25** gives you permanent access to AD Skin Tool. The licence is intended for individual use and can be activated on up to two personal devices. There is no subscription fee, and future major versions may be sold separately.
 
-The full-featured trial lasts **48 hours**. It starts only when **Start 48-Hour Trial** is selected in the **License** window, not when Maya or the tool is opened. An internet connection is required to start the trial, but no purchase is necessary.
+To give artists a fair chance to try the tool, I offer a **48-hour trial** with access to all features before deciding whether to buy. The trial does not start automatically when Maya or AD Skin Tool is opened. The 48-hour period only begins when you select **Start 48-Hour Trial** in the **License** window.
 
-After installation, **Buy License** in the **License** window opens the Freemius checkout. Any available launch promotion is shown in the tool. Applicable taxes and the final total are displayed before payment.
+An internet connection is required to validate the trial when starting it and again when Maya is opened in a new session. Once validation succeeds, you can continue working offline within that Maya session until the trial ends.
+
+You can purchase a licence by selecting **Buy License**, which opens the Freemius checkout page. If a promotion is still available, its details will be displayed in the **License** window.
 
 ## Compatibility and Downloads
 
@@ -102,9 +104,9 @@ Freemius sends the licence key to the email address used at checkout. The [Licen
 
 ## Online Validation and Offline Access
 
-A paid licence normally validates online every **seven days**. Each successful online check refreshes offline access for up to **30 days**. Once that period ends without a successful connection, online validation is required before licensed features can continue.
+I understand that artists do not always work with a stable internet connection. That is why AD Skin Tool does not require a constant internet connection when using a paid licence. However, online licence validation is still required every seven days. Each successful validation provides offline access for up to 30 days.
 
-The perpetual licence itself does not expire when the offline-access period ends. Further details are available in the [License Guide](/en/documentation/ad-skin-tool-license/).
+If the computer cannot connect to the server before the 30-day period ends, online validation is required before you can use the AD Skin Tool features again. The end of the offline access period does not mean that the licence has expired, as the licence you purchased is perpetual.
 
 ## Common Questions
 
@@ -122,9 +124,11 @@ Yes. Deactivate an unused computer to free one of the two device slots, then act
 
 ## Help and Purchase Terms
 
-Support for installation, licensing, device activation, compatibility, and product-related technical issues is available at [hello@adiendendra.com](mailto:hello@adiendendra.com).
+If you encounter any issues with installation, licence activation, or using AD Skin Tool, feel free to contact me at [hello@adiendendra.com](mailto:hello@adiendendra.com).
 
-**Freemius** handles checkout, payments, and purchase emails as the Merchant of Record. The 48-hour trial is recommended for checking compatibility and workflow fit before purchase. Review the final price, taxes, and refund terms at checkout. Purchases are generally final, subject to the checkout terms and applicable consumer rights.
+I recommend trying the tool before purchasing to make sure it is compatible with your setup and fits your workflow.
+
+All purchase transactions are handled by Freemius as the Merchant of Record. Information about taxes, the final payment amount, and refund terms is available at checkout. Purchases are final, subject to the checkout terms and applicable consumer rights.
 
 ---
 
