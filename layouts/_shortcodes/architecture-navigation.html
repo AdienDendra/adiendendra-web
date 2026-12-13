@@ -11,16 +11,9 @@
 {{- end -}}
 <nav class="skinarch-navigation" aria-label="Architecture documentation">
   {{- range $parts }}
-  {{- $pagePath := printf "/documentation/%s" .slug -}}
   {{- $href := printf "documentation/%s/" .slug | relLangURL -}}
-  {{- if not ($.Page.Site.GetPage $pagePath) -}}
-    {{- range hugo.Sites -}}
-      {{- if eq .Language.Lang "id" -}}
-        {{- with .GetPage $pagePath -}}
-          {{- $href = .RelPermalink -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
+  {{- if and (eq $.Page.Language.Lang "en") (ne .key "overview") -}}
+    {{- $href = printf "/id/documentation/%s/" .slug -}}
   {{- end -}}
   <a href="{{ $href }}"{{ if eq $current .key }} aria-current="page"{{ end }}>{{ .title }}</a>
   {{- end }}
