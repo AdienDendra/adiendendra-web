@@ -1,10 +1,10 @@
 +++
 title = "AD Skin Tool"
 translationKey = "ad-skin-tool"
-summary = "Region-based skin-weight editing, viewport inspection, and preview-driven Mirror and Transfer workflows for Autodesk Maya."
-description = "AD Skin Tool for Maya 2023 to 2027. Bind, flood, smooth, inspect, mirror, and transfer skin weights with region-based controls and previews."
+summary = "Skin weight editing by region, viewport inspection, and previews for Mirror and Transfer in Autodesk Maya."
+description = "AD Skin Tool for Maya 2023 to 2027. Bind, flood, smooth, inspect, mirror, and transfer skin weights with controls for specific regions and previews."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-13T20:53:07+11:00
+lastmod = 2026-12-13T20:55:14+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -22,7 +22,7 @@ ShowReadingTime = false
 ShowPostNavLinks = false
 +++
 
-AD Skin Tool brings skin-weight editing, influence management, and weight inspection into a focused Autodesk Maya workflow. Joint-driven regional Flood, component-level smoothing, and viewport visualisation support blocking and refinement, while Mirror and Transfer have dedicated preview steps for their respective operations.
+AD Skin Tool brings skin weight editing, influence management, and weight inspection into a single Autodesk Maya workflow. Flood using joint regions, smoothing on selected components, and viewport visualisation support blocking and refinement. Mirror and Transfer also provide previews for their respective operations.
 
 <div class="product-actions">
   <a class="product-download-button" href="#compatibility-and-downloads">Download AD Skin Tool</a>
@@ -31,7 +31,7 @@ AD Skin Tool brings skin-weight editing, influence management, and weight inspec
 
 ## Product Demo
 
-The short demo introduces the main skin-weight workflows in Maya. The individual operations are also covered in the [AD Skin Tool documentation](/en/documentation/ad-skin-tool-tutorial/).
+The short demo introduces the main skin weight workflows in Maya. The individual operations are also covered in the [AD Skin Tool documentation](/en/documentation/ad-skin-tool-tutorial/).
 
 <div class="product-demo-frame">
   <iframe
@@ -64,7 +64,7 @@ These examples use the same GIF demonstrations found in the full documentation.
     <figcaption><strong>Regional Flood</strong><span>Block or refine weights within the selected component scope.</span></figcaption>
   </figure>
   <figure class="product-workflow-card">
-    <img src="/images/documentation/ad-skin-tool/07-skin-weight-visual.gif" alt="Skin Weight Visual displaying skin-weight distribution in the Maya viewport" loading="lazy" decoding="async">
+    <img src="/images/documentation/ad-skin-tool/07-skin-weight-visual.gif" alt="Skin Weight Visual displaying skin weight distribution in the Maya viewport" loading="lazy" decoding="async">
     <figcaption><strong>Skin Weight Visual</strong><span>Inspect the current weight distribution directly in the viewport.</span></figcaption>
   </figure>
 </div>
@@ -73,9 +73,9 @@ More demonstrations of [Mirror, Transfer, and Smooth](/en/documentation/ad-skin-
 
 ## Pricing, Trial, and Licence
 
-A one-time payment of **US$25** gives you permanent access to AD Skin Tool. The licence is intended for individual use and can be activated on up to two personal devices. There is no subscription fee, and future major versions may be sold separately.
+AD Skin Tool is available for permanent use for **US$25**, with a single payment. The licence is intended for individual use and can be activated on up to two personal devices. There is no subscription fee, and future major versions may be sold separately.
 
-To give artists a fair chance to try the tool, I offer a **48-hour trial** with access to all features before deciding whether to buy. The trial does not start automatically when Maya or AD Skin Tool is opened. The 48-hour period only begins when you select **Start 48-Hour Trial** in the **License** window.
+To give artists a fair chance to try the tool, I offer a trial of **48 hours** so they can explore all features before deciding whether to buy. The trial does not start automatically when Maya or AD Skin Tool is opened. The trial period of 48 hours only begins when you select **Start 48-Hour Trial** in the **License** window.
 
 An internet connection is required to validate the trial when starting it and again when Maya is opened in a new session. Once validation succeeds, you can continue working offline within that Maya session until the trial ends.
 
@@ -83,7 +83,7 @@ You can purchase a licence by selecting **Buy License**, which opens the Freemiu
 
 ## Compatibility and Downloads
 
-Select the package matching the Maya version, operating system, and processor architecture. Each ZIP is a version-specific build.
+Select the package matching the Maya version, operating system, and processor architecture. Each ZIP is built for a specific Maya version and platform.
 
 | Operating system | Architecture | Maya 2023 | Maya 2024 | Maya 2025 | Maya 2026 | Maya 2027 |
 |---|---|---|---|---|---|---|
@@ -106,17 +106,17 @@ Freemius sends the licence key to the email address used at checkout. The [Licen
 
 I understand that artists do not always work with a stable internet connection. That is why AD Skin Tool does not require a constant internet connection when using a paid licence. However, online licence validation is still required every seven days. Each successful validation provides offline access for up to 30 days.
 
-If the computer cannot connect to the server before the 30-day period ends, online validation is required before you can use the AD Skin Tool features again. The end of the offline access period does not mean that the licence has expired, as the licence you purchased is perpetual.
+If the computer cannot connect to the server before the period of 30 days ends, online validation is required before you can use the AD Skin Tool features again. The end of the offline access period does not mean that the licence has expired, as the licence you purchased is perpetual.
 
 ## Common Questions
 
 **Does the trial start automatically?**
 
-No. The 48-hour trial begins only after **Start 48-Hour Trial** is selected in the **License** window.
+No. The trial of 48 hours begins only after **Start 48-Hour Trial** is selected in the **License** window.
 
 **Is a permanent internet connection required?**
 
-No. A valid paid licence supports offline use within the current 30-day access period. Reconnecting allows the next online validation to refresh that period.
+No. A valid paid licence supports offline use within the current offline access period of 30 days. Reconnecting allows the next online validation to refresh that period.
 
 **Can the licence be moved to another computer?**
 
