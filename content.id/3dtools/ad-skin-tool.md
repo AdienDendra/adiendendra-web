@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Pengeditan skin weight berbasis region, visualisasi viewport, serta workflow Mirror dan Transfer dengan preview untuk Autodesk Maya."
 description = "AD Skin Tool untuk Maya 2023 sampai 2027. Bind, flood, smooth, visualisasi, mirror, dan transfer skin weights dengan kontrol region dan preview."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-13T20:57:50+11:00
+lastmod = 2026-12-13T21:00:50+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -49,10 +49,10 @@ Video singkat berikut memperlihatkan workflow utama AD Skin Tool di Maya. Penjel
 
 - **Flood berbasis region:** Menghitung ulang region dari joint yang sudah menjadi bind influence. Component selection dan Maya Soft Selection menentukan area yang diproses, sedangkan Blend dan Iterations mengatur hasilnya.
 - **Smooth:** Meratakan skin weights pada komponen yang dipilih atau seluruh mesh tanpa mengubah weight pada locked influences, dengan tetap memperhitungkan Soft Selection falloff.
-- **Bind dan Add Influence:** Melakukan bind geometry dan menambahkan influence ke skinCluster yang sudah ada melalui satu antarmuka.
-- **Skin Weight Visual:** Memeriksa distribusi weight langsung di viewport Maya. Tampilan visual ini bersifat sementara dan tidak mengubah skin weights yang tersimpan.
-- **Mirror pada posed mesh:** Melakukan preview dan registrasi vertex pairing sebelum mirror weight. Pairing yang tersimpan dapat digunakan kembali pada posed mesh tanpa mengembalikan karakter ke bind pose.
-- **Transfer dengan Preview:** Mendaftarkan source surface yang sudah memiliki skin weights dan target mesh, memeriksa correspondence melalui preview, lalu menerapkan weight pada komponen atau keseluruhan mesh yang memenuhi syarat.
+- **Bind dan Add Influence:** Melakukan bind pada geometry dan menambahkan influence ke skinCluster yang sudah ada, langsung dari AD Skin Tool.
+- **Skin Weight Visual:** Melihat distribusi weight secara langsung di viewport Maya tanpa mengubah skin weights yang tersimpan. Visualisasi ini hanya bersifat sementara.
+- **Mirror pada posed mesh:** Memeriksa vertex pairing melalui preview sebelum menyimpan pairing untuk proses mirror. Pairing yang sudah disimpan dapat digunakan kembali ketika karakter berada dalam pose tertentu, tanpa harus mengembalikannya ke bind pose.
+- **Transfer dengan Preview:** Menentukan source surface yang sudah memiliki skin weights dan target mesh. Artist dapat memeriksa correspondence melalui preview sebelum menerapkan weight pada komponen yang dipilih atau seluruh mesh, sesuai area yang dapat diproses.
 
 ### Preview workflow
 
