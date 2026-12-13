@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Pengeditan skin weight berbasis region, visualisasi viewport, serta workflow Mirror dan Transfer dengan preview untuk Autodesk Maya."
 description = "AD Skin Tool untuk Maya 2023 sampai 2027. Bind, flood, smooth, visualisasi, mirror, dan transfer skin weights dengan kontrol region dan preview."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-13T20:42:19+11:00
+lastmod = 2026-12-13T20:57:50+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -48,7 +48,7 @@ Video singkat berikut memperlihatkan workflow utama AD Skin Tool di Maya. Penjel
 ## Workflow Utama
 
 - **Flood berbasis region:** Menghitung ulang region dari joint yang sudah menjadi bind influence. Component selection dan Maya Soft Selection menentukan area yang diproses, sedangkan Blend dan Iterations mengatur hasilnya.
-- **Smooth:** Meratakan skin weights pada komponen yang dipilih atau seluruh mesh dengan tetap menghormati locked influences dan Soft Selection falloff.
+- **Smooth:** Meratakan skin weights pada komponen yang dipilih atau seluruh mesh tanpa mengubah weight pada locked influences, dengan tetap memperhitungkan Soft Selection falloff.
 - **Bind dan Add Influence:** Melakukan bind geometry dan menambahkan influence ke skinCluster yang sudah ada melalui satu antarmuka.
 - **Skin Weight Visual:** Memeriksa distribusi weight langsung di viewport Maya. Tampilan visual ini bersifat sementara dan tidak mengubah skin weights yang tersimpan.
 - **Mirror pada posed mesh:** Melakukan preview dan registrasi vertex pairing sebelum mirror weight. Pairing yang tersimpan dapat digunakan kembali pada posed mesh tanpa mengembalikan karakter ke bind pose.
