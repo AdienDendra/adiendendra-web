@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Skin weight editing by region, viewport inspection, and previews for Mirror and Transfer in Autodesk Maya."
 description = "AD Skin Tool for Maya 2023 to 2027. Bind, flood, smooth, inspect, mirror, and transfer skin weights with controls for specific regions and previews."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-13T20:55:14+11:00
+lastmod = 2026-12-13T20:57:50+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -48,7 +48,7 @@ The short demo introduces the main skin weight workflows in Maya. The individual
 ## Key Workflows
 
 - **Regional Flood:** Recalculate regions owned by selected bind influences. Component selection and Maya Soft Selection define the affected scope, with Blend and Iterations controlling the result.
-- **Smooth:** Relax weights on selected components or across the loaded mesh while respecting locked influences and Soft Selection falloff.
+- **Smooth:** Smooth skin weights on selected components or across the entire mesh without changing the weights of locked influences, while taking Soft Selection falloff into account.
 - **Bind and Add Influence:** Bind geometry and add influences to an existing skinCluster from the same tool interface.
 - **Skin Weight Visual:** Inspect weight distribution directly in the Maya viewport. The visual display is temporary and does not change stored skin weights.
 - **Mirror on posed meshes:** Preview and register vertex pairing before mirroring weights. Registered pairing can be reused on a posed mesh without returning the character to its bind pose.
