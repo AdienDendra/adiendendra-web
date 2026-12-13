@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-architecture"
 summary: "Overview arsitektur serverless untuk sistem lisensi AD Skin Tool, dari pengalaman customer hingga integrasi Freemius dan AWS."
 description: "Arsitektur lisensi AD Skin Tool di Autodesk Maya, mencakup trial, full license, akses offline, Freemius, AWS dan pemisahan environment Development dan Production."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-13T23:56:35+11:00
+lastmod: 2026-12-14T00:04:32+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -26,13 +26,9 @@ AD Skin Tool adalah tool untuk mengelola skin weight pada karakter 3D di Autodes
 
 Bayangkan sebuah karakter manusia yang memiliki tulang dan kulit. Ketika lengan ditekuk, kulit di sekitar siku akan mengikuti pergerakan tulang dengan tingkat pengaruh yang berbeda-beda. Konsep serupa juga berlaku pada karakter 3D, di mana setiap titik pada geometri (vertex) memiliki nilai yang menentukan seberapa besar pengaruh suatu joint terhadap pergerakannya. Nilai inilah yang disebut skin weight.
 
-AD Skin Tool dikembangkan untuk mempermudah proses pengelolaan skin weight, mulai dari binding, editing, smoothing, mirroring hingga transferring skin weight antar objek.
+AD Skin Tool dikembangkan untuk mempermudah proses pengelolaan skin weight, mulai dari binding, editing, smoothing, mirroring hingga transferring skin weight antar objek. Oleh karenanya target pengguna tool ini adalah Rigging Artist, Creature TD, CG Supervisor, serta profesional dan pelajar yang terlibat dalam character development.
 
-Target pengguna tool ini adalah Rigging Artist, Creature TD, CG Supervisor, serta profesional dan pelajar yang terlibat dalam character development.
-
-Sebagai produk komersial, AD Skin Tool tidak hanya membutuhkan algoritma skin weighting yang dapat bekerja dengan baik, tetapi juga sistem pembelian dan licensing yang mudah digunakan oleh customer.
-
-Seluruh proses skin weighting berjalan secara lokal di Autodesk Maya. Cloud backend tidak terlibat dalam perhitungan deformasi karakter, melainkan bertanggung jawab terhadap pengelolaan trial, pencatatan pembelian, aktivasi, validasi dan deaktivasi lisensi.
+Sebagai produk komersial, AD Skin Tool tidak hanya membutuhkan algoritma skin weighting yang dapat bekerja dengan baik, tetapi juga sistem pembelian dan licensing yang mudah digunakan oleh customer. Namun untuk memudahkan penggunaan, seluruh proses skin weighting berjalan secara lokal di Autodesk Maya. Cloud backend tidak terlibat dalam perhitungan deformasi karakter, melainkan bertanggung jawab terhadap pengelolaan trial, pencatatan pembelian, aktivasi, validasi dan deaktivasi lisensi.
 
 Pemisahan tanggung jawab ini menjadi dasar dalam menentukan cloud architecture yang sesuai dengan kebutuhan AD Skin Tool.
 

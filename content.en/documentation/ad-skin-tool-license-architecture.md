@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-architecture"
 summary: "An overview of the serverless architecture behind AD Skin Tool's licensing system, from the customer experience to the integration of Freemius and AWS."
 description: "The licensing architecture of AD Skin Tool in Autodesk Maya, covering the trial, full licence, offline access, Freemius, AWS and the separation of Development and Production environments."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-13T23:56:35+11:00
+lastmod: 2026-12-14T00:04:32+11:00
 tags: ["maya", "ad-skin-tool", "licensing", "architecture"]
 categories: ["documentation"]
 comments: true
@@ -26,13 +26,9 @@ AD Skin Tool is designed to manage skin weights on 3D characters in Autodesk May
 
 Imagine a human character with a skeleton and skin. When the arm bends, different areas of the skin around the elbow are influenced by the movement of the bones to different degrees. The same principle applies to 3D characters. Each point on the geometry, known as a vertex, has a weight value that determines how much its movement is influenced by a particular joint. This value is called a skin weight.
 
-AD Skin Tool was developed to simplify skin weight management, from binding, editing and smoothing to mirroring and transferring skin weights between objects.
+AD Skin Tool was developed to simplify skin weight management, from binding, editing and smoothing to mirroring and transferring skin weights between objects. For this reason, the tool is designed for Rigging Artists, Creature TDs, CG Supervisors and other professionals and students involved in character development.
 
-The tool is designed for Rigging Artists, Creature TDs, CG Supervisors and other professionals and students involved in character development.
-
-As a commercial product, AD Skin Tool needs more than just skin weighting algorithms that work well. It also needs a purchasing and licensing system that is easy for customers to use.
-
-All skin weighting operations run locally within Autodesk Maya. Rather than performing character deformation calculations, the cloud backend is responsible for managing trials, recording purchases, and handling licence activation, validation and deactivation.
+As a commercial product, AD Skin Tool needs more than just skin weighting algorithms that work well. It also needs a purchasing and licensing system that is easy for customers to use. However, to make the tool easier to use, all skin weighting operations run locally in Autodesk Maya. The cloud backend is not involved in character deformation calculations. Instead, it is responsible for managing trials, recording purchases, and handling licence activation, validation and deactivation.
 
 This separation of responsibilities forms the basis for determining which cloud architecture best suits the needs of AD Skin Tool.
 
