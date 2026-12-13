@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-architecture"
 summary: "Overview arsitektur serverless untuk sistem lisensi AD Skin Tool, dari pengalaman customer hingga integrasi Freemius dan AWS."
 description: "Arsitektur lisensi AD Skin Tool di Autodesk Maya, mencakup trial, full license, akses offline, Freemius, AWS dan pemisahan environment Development dan Production."
 date: 2026-10-07T20:05:00+11:00
-lastmod: 2026-12-03T00:51:56+11:00
+lastmod: 2026-12-13T23:56:35+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -37,7 +37,7 @@ Seluruh proses skin weighting berjalan secara lokal di Autodesk Maya. Cloud back
 Pemisahan tanggung jawab ini menjadi dasar dalam menentukan cloud architecture yang sesuai dengan kebutuhan AD Skin Tool.
 
 <details class="architecture-diagram" open>
-<summary><strong>Application Responsibility</strong> - <em>Separation of Concerns antara local application dan cloud backend.</em></summary>
+<summary><strong>Application Responsibility</strong>: <em>Separation of Concerns antara local application dan cloud backend.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/application-responsibility.svg" >}}
 </details>
 
@@ -47,22 +47,18 @@ Dari perspektif customer, saya menyediakan dua pilihan untuk menggunakan AD Skin
 
 #### Free Trial
 
-Customer dapat mencoba seluruh fitur AD Skin Tool selama 48 jam tanpa harus membeli lisensi terlebih dahulu. Periode trial tidak dimulai secara otomatis ketika tool dibuka, melainkan ketika customer menekan tombol Start 48-Hour Trial.
-
-Saya ingin memberikan keleluasaan kepada calon customer untuk menentukan sendiri kapan waktu yang tepat untuk mencoba tool ini.
+Customer dapat mencoba seluruh fitur AD Skin Tool selama 48 jam tanpa harus membeli lisensi terlebih dahulu. Periode trial tidak dimulai secara otomatis ketika tool dibuka, melainkan ketika customer menekan tombol Start 48-Hour Trial. Saya ingin memberikan keleluasaan kepada calon customer untuk menentukan sendiri kapan waktu yang tepat untuk mencoba tool ini.
 
 Setelah periode trial berakhir, fitur utama AD Skin Tool akan terkunci dan customer dapat melanjutkan penggunaan dengan membeli lisensi.
 
 #### Full License
 
-AD Skin Tool menggunakan sistem pembelian satu kali tanpa subscription. Calon customer dapat membeli lisensi melalui tombol Buy License yang kemudian akan membuka halaman checkout Freemius di browser.
-
-Setelah pembayaran berhasil, customer mendapatkan license key yang kemudian digunakan untuk melakukan aktivasi melalui License Window di Autodesk Maya. Lisensi tersebut akan dikirimkan via email yang dimasukkan customer ketika checkout.
+AD Skin Tool menggunakan sistem pembelian satu kali tanpa subscription. Calon customer dapat membeli lisensi melalui tombol Buy License yang kemudian akan membuka halaman checkout Freemius di browser. Setelah pembayaran berhasil, customer mendapatkan license key yang kemudian digunakan untuk melakukan aktivasi melalui License Window di Autodesk Maya. Lisensi tersebut akan dikirimkan via email yang dimasukkan customer ketika checkout.
 
 Satu lisensi dapat digunakan maksimal untuk dua perangkat aktif. Jika customer ingin berpindah ke komputer lain, lisensi pada perangkat sebelumnya dapat dinonaktifkan melalui fungsi Deactivate License.
 
 <details class="architecture-diagram" open>
-<summary><strong>AD Skin Tool Licensing Journey</strong> - <em>Alur penggunaan AD Skin Tool dari perspektif customer.</em></summary>
+<summary><strong>AD Skin Tool Licensing Journey</strong>: <em>Alur penggunaan AD Skin Tool dari perspektif customer.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/licensing-journey.svg" >}}
 </details>
 
@@ -72,14 +68,12 @@ Sebagai seorang Creature TD, saya memahami bahwa koneksi internet tidak selalu t
 
 Oleh karena itu, AD Skin Tool tidak membutuhkan koneksi internet setiap kali sebuah fitur digunakan. Setelah aktivasi berhasil, informasi lisensi yang telah diverifikasi disimpan secara lokal pada komputer customer.
 
-Pengecekan lisensi secara online dilakukan saat tool digunakan ketika periode validasi 7 hari telah tercapai. Jika koneksi internet atau licensing server tidak tersedia, customer masih dapat menggunakan tool selama lisensi lokal tetap valid, hingga maksimal 30 hari sejak validasi terakhir yang berhasil.
-
-Setelah batas tersebut tercapai, maka koneksi internet diperlukan untuk melakukan validasi kembali.
+Pengecekan lisensi secara online dilakukan saat tool digunakan ketika periode validasi 7 hari telah tercapai. Jika koneksi internet atau licensing server tidak tersedia, customer masih dapat menggunakan tool selama lisensi lokal tetap valid, hingga maksimal 30 hari sejak validasi terakhir yang berhasil. Setelah batas tersebut tercapai, maka koneksi internet diperlukan untuk melakukan validasi kembali.
 
 Pendekatan ini bertujuan menjaga keseimbangan antara kenyamanan customer dalam menggunakan tool dan kebutuhan saya untuk mengelola hak dalam penggunaan lisensi secara aman.
 
 <details class="architecture-diagram" open>
-<summary><strong>License Validation Lifecycle</strong> - <em>Siklus validasi lisensi dan toleransi terhadap gangguan koneksi.</em></summary>
+<summary><strong>License Validation Lifecycle</strong>: <em>Siklus validasi lisensi dan toleransi terhadap gangguan koneksi.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/validation-lifecycle.svg" >}}
 </details>
 
@@ -95,9 +89,7 @@ Untuk mendukung operasional AD Skin Tool sebagai produk komersial, saya membagi 
 
 Freemius berperan sebagai Merchant of Record (MoR), yaitu pihak yang bertanggung jawab terhadap transaksi penjualan produk kepada customer.
 
-Bayangkan AD Skin Tool dibeli oleh customer dari Australia, Indonesia, Jepang atau negara-negara di Eropa. Masing-masing negara memiliki mata uang, metode pembayaran dan ketentuan pajak penjualan yang berbeda.
-
-Saya tidak ingin membangun dan mengelola payment system sendiri hanya untuk menangani kebutuhan tersebut.
+Bayangkan AD Skin Tool dibeli oleh customer dari Australia, Indonesia, Jepang atau negara-negara di Eropa. Masing-masing negara memiliki mata uang, metode pembayaran dan ketentuan pajak penjualan yang berbeda. Saya tidak ingin membangun dan mengelola payment system sendiri hanya untuk menangani kebutuhan tersebut.
 
 Saya memilih Freemius karena platform ini mendukung beberapa kebutuhan utama AD Skin Tool:
 
@@ -115,25 +107,21 @@ Ketika pembayaran berhasil, Freemius menerbitkan license key kepada customer sek
 
 Alasan awal saya memilih AWS sebenarnya cukup pragmatis. Saya sedang mendalami cloud architecture dan ingin mempelajarinya melalui implementasi nyata, bukan hanya membuat simulasi atau mengikuti tutorial.
 
-Namun, karena AD Skin Tool merupakan produk yang akan digunakan oleh customer, pemilihan backend juga harus mempertimbangkan kebutuhan sistem, keamanan, biaya operasional dan kemudahan maintenance.
+Namun, karena AD Skin Tool merupakan produk yang akan digunakan oleh customer, pemilihan backend juga harus mempertimbangkan kebutuhan sistem, keamanan, biaya operasional dan kemudahan maintenance. Freemius sebenarnya sudah menyediakan licensing system. Namun, saya memilih untuk mengelola licensing logic AD Skin Tool secara independen di AWS agar memiliki kontrol terhadap penggunaan tool.
 
-Freemius sebenarnya sudah menyediakan licensing system. Namun, saya memilih untuk mengelola licensing logic AD Skin Tool secara independen di AWS agar memiliki kontrol terhadap penggunaan tool.
-
-Bayangkan seorang customer menggunakan satu lisensi pada komputer di studio dan komputer pribadi di rumah. Saya perlu mengetahui berapa perangkat yang masih aktif, bagaimana customer dapat berpindah perangkat, serta bagaimana lisensi tetap dapat diverifikasi ketika koneksi internet tidak tersedia.
-
-Saya juga ingin mekanisme trial, batas dua perangkat aktif, periode validasi tujuh hari dan offline access maksimal 30 hari berada di bawah satu licensing system yang saya kelola.
+Bayangkan seorang customer menggunakan satu lisensi pada komputer di studio dan komputer pribadi di rumah. Saya perlu mengetahui berapa perangkat yang masih aktif, bagaimana customer dapat berpindah perangkat, serta bagaimana lisensi tetap dapat diverifikasi ketika koneksi internet tidak tersedia. Saya juga ingin mekanisme trial, batas dua perangkat aktif, periode validasi tujuh hari dan offline access maksimal 30 hari berada di bawah satu licensing system yang saya kelola.
 
 Dengan pendekatan ini, Freemius bertanggung jawab terhadap transaksi penjualan dan penerbitan license key, sedangkan AWS menjadi sumber utama informasi mengenai status lisensi dan hak penggunaan AD Skin Tool pada perangkat customer.
 
 <details class="architecture-diagram" open>
-<summary><strong>Commerce &amp; Licensing Responsibility</strong> - <em>Pembagian tanggung jawab Freemius sebagai commerce platform dan AWS sebagai licensing backend.</em></summary>
+<summary><strong>Commerce &amp; Licensing Responsibility</strong>: <em>Pembagian tanggung jawab Freemius sebagai commerce platform dan AWS sebagai licensing backend.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/commerce-licensing.svg" >}}
 </details>
 
 Konsekuensinya, saya perlu memastikan informasi pembelian di Freemius dan status lisensi di AWS tetap selaras. Saya juga bertanggung jawab terhadap keamanan, reliability dan maintenance licensing backend tersebut.
 
 <details class="architecture-diagram" open>
-<summary><strong>From Purchase to License Activation</strong> - <em>Hubungan antara transaksi pembelian, pencatatan lisensi dan aktivasi AD Skin Tool. Alur konseptual, bukan urutan waktu delivery yang dijamin.</em></summary>
+<summary><strong>From Purchase to License Activation</strong>: <em>Hubungan antara transaksi pembelian, pencatatan lisensi dan aktivasi AD Skin Tool. Alur konseptual, bukan urutan waktu delivery yang dijamin.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/purchase-activation.svg" >}}
 </details>
 
@@ -151,14 +139,12 @@ Secara garis besar, terdapat tiga jalur komunikasi utama:
 - Maya Trial ↔ AWS, untuk registrasi free trial.
 - Maya License ↔ AWS, untuk aktivasi, validasi dan deaktivasi lisensi.
 
-Ketiga jalur tersebut menggunakan Amazon API Gateway sebagai pintu masuk komunikasi HTTP ke AWS. Request kemudian diteruskan ke AWS Lambda yang menjalankan licensing logic sesuai dengan jenis request yang diterima.
-
-Lambda berinteraksi dengan beberapa AWS services untuk membaca dan menyimpan data lisensi, mengambil informasi yang bersifat sensitif, serta menerbitkan bukti hak penggunaan tool yang dapat diverifikasi secara lokal oleh Maya.
+Ketiga jalur tersebut menggunakan Amazon API Gateway sebagai pintu masuk komunikasi HTTP ke AWS. Request kemudian diteruskan ke AWS Lambda yang menjalankan licensing logic sesuai dengan jenis request yang diterima. Lambda berinteraksi dengan beberapa AWS services untuk membaca dan menyimpan data lisensi, mengambil informasi yang bersifat sensitif, serta menerbitkan bukti hak penggunaan tool yang dapat diverifikasi secara lokal oleh Maya.
 
 Setiap AWS service memiliki tanggung jawab yang berbeda, tetapi saling mendukung dalam satu licensing system.
 
 <details class="architecture-diagram" open>
-<summary><strong>Overall System Architecture</strong> - <em>High-level architecture AD Skin Tool untuk satu environment.</em></summary>
+<summary><strong>Overall System Architecture</strong>: <em>High-level architecture AD Skin Tool untuk satu environment.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/system-architecture.svg" >}}
 </details>
 
@@ -181,14 +167,12 @@ Saya membagi infrastruktur AWS menjadi dua environment, yaitu Development (Dev) 
 
 Saya beri ilustrasi sederhana mengapa pemisahan ini penting. Setelah AD Skin Tool dirilis, saya ingin memperbarui mekanisme aktivasi lisensi atau melakukan debugging terhadap masalah yang dialami customer. Dalam kondisi tersebut, saya membutuhkan ruang untuk melakukan pengujian tanpa mengubah data lisensi customer yang sudah tercatat. Freemius memiliki dukungan untuk hal ini, development menggunakan mode Sandbox untuk melakukan simulasi pembelian tanpa transaksi pembayaran yang real.
 
-Setelah pengujian pada level Development selesai, saya bisa rilis ke level Production, di mana Freemius menangani transaksi pembayaran yang real dan AWS mengelola penggunaan lisensi oleh customer.
-
-Kedua environment dibangun menggunakan satu definisi infrastruktur melalui AWS Cloud Development Kit (CDK), dengan konfigurasi yang berbeda sesuai kebutuhan masing-masing environment.
+Setelah pengujian pada level Development selesai, saya bisa rilis ke level Production, di mana Freemius menangani transaksi pembayaran yang real dan AWS mengelola penggunaan lisensi oleh customer. Kedua environment dibangun menggunakan satu definisi infrastruktur melalui AWS Cloud Development Kit (CDK), dengan konfigurasi yang berbeda sesuai kebutuhan masing-masing environment.
 
 Dengan pendekatan ini, saya secara bebas dapat mengembangkan dan menguji perubahan pada jalur Development sebelum melakukan deployment ke Production.
 
 <details class="architecture-diagram" open>
-<summary><strong>Development &amp; Production Environment</strong> - <em>Dua environment dengan infrastructure code yang sama, tetapi AWS resources dan licensing data yang terpisah.</em></summary>
+<summary><strong>Development &amp; Production Environment</strong>: <em>Dua environment dengan infrastructure code yang sama, tetapi AWS resources dan licensing data yang terpisah.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/overview/dev-prod-environment.svg" >}}
 </details>
 
