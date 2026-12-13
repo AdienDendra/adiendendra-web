@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Pengeditan skin weight berbasis region, visualisasi viewport, serta workflow Mirror dan Transfer dengan preview untuk Autodesk Maya."
 description = "AD Skin Tool untuk Maya 2023 sampai 2027. Bind, flood, smooth, visualisasi, mirror, dan transfer skin weights dengan kontrol region dan preview."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-06T22:35:50+11:00
+lastmod = 2026-12-13T20:42:19+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -73,11 +73,13 @@ Demonstrasi [Mirror, Transfer, dan Smooth](/id/documentation/ad-skin-tool-tutori
 
 ## Harga, Trial, dan Lisensi
 
-Harga AD Skin Tool adalah **US$25** dengan pembayaran satu kali dan **lisensi Individual perpetual**. Setiap lisensi dapat digunakan pada maksimal **dua perangkat pribadi**. Tidak ada biaya berlangganan. Versi mayor AD Skin Tool yang dirilis kemudian mungkin dijual terpisah.
+AD Skin Tool dapat digunakan secara permanen dengan harga **US$25** melalui pembayaran satu kali. Lisensi ini ditujukan untuk penggunaan individual dan dapat diaktifkan pada maksimal dua perangkat pribadi. Tidak ada biaya berlangganan pada tool ini, dan kemungkinan versi mayor berikutnya akan dijual secara terpisah.
 
-Trial memberikan akses penuh ke seluruh fitur selama **48 jam**. Periode ini hanya dimulai setelah **Start 48-Hour Trial** dipilih pada jendela **License**, bukan ketika Maya atau tool dibuka. Koneksi internet diperlukan untuk memulai trial, tetapi pembelian tidak diwajibkan.
+Agar tetap fair, saya menyediakan trial selama **48 jam** sehingga artist dapat mencoba seluruh fitur sebelum memutuskan untuk membeli. Mode trial ini tidak dimulai secara otomatis ketika Maya atau AD Skin Tool dibuka. Durasi 48 jam baru dihitung sejak artist memilih **Start 48-Hour Trial** pada jendela **License**.
 
-Setelah instalasi, tombol **Buy License** pada jendela **License** membuka checkout Freemius. Kode promo peluncuran yang tersedia ditampilkan di dalam tool. Pajak yang berlaku dan total pembayaran akhir ditampilkan sebelum transaksi diselesaikan.
+Untuk memulai mode trial, dibutuhkan koneksi internet untuk validasi, begitu juga ketika Maya dibuka kembali dalam sesi baru. Setelah validasi berhasil, artist dapat melanjutkan pekerjaan secara offline dalam sesi Maya tersebut hingga trial berakhir.
+
+Pembelian lisensi dapat dilakukan melalui tombol **Buy License** yang kemudian akan membuka halaman checkout Freemius. Jika promo masih tersedia, informasi mengenai promo tersebut akan ditampilkan pada jendela **License**.
 
 ## Kompatibilitas dan Unduhan
 
@@ -102,9 +104,9 @@ Freemius mengirim license key ke alamat email yang digunakan saat checkout. [Pan
 
 ## Validasi Online dan Akses Offline
 
-Lisensi berbayar biasanya divalidasi secara online setiap **tujuh hari**. Setiap validasi online yang berhasil memperbarui akses offline hingga **30 hari**. Jika periode tersebut berakhir tanpa koneksi yang berhasil, validasi online diperlukan sebelum fitur berlisensi dapat digunakan kembali.
+Saya memahami bahwa artist tidak selalu bekerja dengan koneksi internet yang stabil. Oleh karena itu, AD Skin Tool tidak mengharuskan komputer untuk selalu terhubung ke internet ketika menggunakan lisensi berbayar. Namun, validasi lisensi tetap diperlukan dan dilakukan secara online setiap tujuh hari. Setiap validasi yang berhasil akan memberikan akses offline hingga 30 hari.
 
-Lisensi perpetual tidak kedaluwarsa hanya karena masa akses offline berakhir. Penjelasan lengkap tersedia di [Panduan Lisensi](/id/documentation/ad-skin-tool-license/).
+Jika komputer tidak dapat terhubung ke server hingga periode 30 hari berakhir, artist perlu melakukan validasi online sebelum dapat menggunakan kembali fitur AD Skin Tool. Berakhirnya periode akses offline tidak berarti lisensi tersebut kedaluwarsa karena lisensi yang sudah dibeli bersifat permanen.
 
 ## Pertanyaan Umum
 
@@ -122,9 +124,11 @@ Bisa. Lakukan deaktivasi pada komputer yang tidak lagi digunakan untuk membebask
 
 ## Bantuan dan Ketentuan Pembelian
 
-Bantuan terkait instalasi, lisensi, aktivasi perangkat, kompatibilitas, dan kendala teknis produk tersedia melalui [hello@adiendendra.com](mailto:hello@adiendendra.com).
+Jika mengalami kendala dalam instalasi, aktivasi lisensi, atau penggunaan AD Skin Tool, silakan hubungi saya melalui [hello@adiendendra.com](mailto:hello@adiendendra.com).
 
-**Freemius** menangani checkout, pembayaran, dan email pembelian sebagai Merchant of Record. Trial 48 jam disarankan untuk memastikan kompatibilitas dan kesesuaian workflow sebelum membeli. Periksa harga akhir, pajak, dan ketentuan refund saat checkout. Pembelian pada umumnya bersifat final, sesuai ketentuan checkout dan hak konsumen yang berlaku.
+Saya menyarankan untuk mencoba trial terlebih dahulu agar artist dapat memastikan kompatibilitas dan kesesuaian tool dengan workflow masing-masing.
+
+Seluruh transaksi pembelian ditangani oleh Freemius sebagai Merchant of Record. Informasi mengenai pajak, total pembayaran, dan ketentuan refund tersedia pada halaman checkout. Transaksi pembelian bersifat final, dengan tetap mengikuti ketentuan checkout dan hak konsumen yang berlaku.
 
 ---
 
