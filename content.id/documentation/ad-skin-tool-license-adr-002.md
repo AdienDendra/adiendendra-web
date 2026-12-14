@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-002"
 summary: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."
 description: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."
 date: 2026-12-05T21:48:17+11:00
-lastmod: 2026-12-14T21:46:00+11:00
+lastmod: 2026-12-14T22:00:45+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -89,7 +89,7 @@ Selain menentukan bagaimana data diakses, saya juga perlu memastikan bahwa data 
 
 Bayangkan sebuah lisensi sudah memiliki satu perangkat aktif. Pada saat yang sama, dua perangkat baru mencoba melakukan aktivasi. Kedua request berpotensi membaca informasi yang sama dan menganggap bahwa masih terdapat satu slot aktivasi yang tersedia.
 
-Untuk menghindari kondisi tersebut, saya menggunakan conditional writes dan DynamoDB transactions. Jumlah perangkat aktif dan status aktivasi perangkat diperbarui dalam satu transaksi.
+Untuk menghindari kondisi tersebut, saya menggunakan conditional writes dan DynamoDB transactions sehingga jumlah perangkat aktif dan status aktivasi perangkat diperbarui dalam satu transaksi.
 
 Jika kondisi data telah berubah, transaksi dibatalkan dan backend membaca kembali status lisensi sebelum menentukan apakah aktivasi masih dapat dilakukan. Dengan mekanisme ini, saya dapat menjaga konsistensi antara jumlah perangkat aktif yang tercatat pada license record dan status aktivasi masing-masing perangkat.
 
@@ -100,7 +100,7 @@ Jika kondisi data telah berubah, transaksi dibatalkan dan backend membaca kembal
 
 ## Consequences
 
-Meskipun DynamoDB mengurangi kebutuhan pengelolaan database server, fleksibilitas data model menjadi salah satu trade-off. Struktur data perlu dirancang berdasarkan access pattern aplikasi sejak awal.
+Meskipun DynamoDB mengurangi kebutuhan pengelolaan database server, fleksibilitas data model menjadi salah satu trade-off karena struktur data perlu dirancang berdasarkan access pattern aplikasi sejak awal.
 
 Jika di kemudian hari muncul kebutuhan pencarian berdasarkan atribut baru atau reporting yang lebih kompleks, saya perlu mengevaluasi kembali struktur data atau menambahkan secondary index.
 
@@ -112,7 +112,7 @@ Untuk menjaga konsistensi data, saya menggunakan conditional writes, strongly co
 
 Selain menjaga konsistensi, saya juga mempertimbangkan data retention. Sebagai contoh, trial record tetap disimpan setelah periode 48 jam berakhir agar perangkat dengan identifier yang sama tidak dapat memulai trial baru. Pada Production, Point-in-Time Recovery dan deletion protection juga diaktifkan sebagai bagian dari perlindungan data licensing.
 
-Dari sisi scalability, saya akan mengevaluasi read dan write consumption, latency, throttling, transaction conflicts dan distribusi partition key seiring bertambahnya jumlah customer.
+Sedangkan dari sisi scalability, saya akan mengevaluasi read dan write consumption, latency, throttling, transaction conflicts dan distribusi partition key seiring bertambahnya jumlah customer.
 
 ## Verification
 
