@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-001"
 summary: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 description: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 date: 2026-12-03T23:50:54+11:00
-lastmod: 2026-12-05T22:53:21+11:00
+lastmod: 2026-12-14T16:04:00+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -21,13 +21,13 @@ adr_number: 1
 
 ## Context
 
-Seperti yang dijelaskan pada bagian Overview, seluruh proses skin weighting AD Skin Tool berjalan secara lokal di Autodesk Maya. Sedangkan cloud backend diperlukan untuk menerima webhook dari Freemius, menangani trial, aktivasi, validasi dan deaktivasi lisensi, serta menyediakan informasi rilis terbaru.
+Seperti yang dijelaskan pada bagian Overview, seluruh proses skin weighting AD Skin Tool berjalan secara lokal di Autodesk Maya. Cloud backend sendiri digunakan untuk menerima webhook dari Freemius, menangani trial, aktivasi, validasi dan deaktivasi lisensi, serta menyediakan informasi rilis terbaru.
 
-Sebagai ilustrasi, misalkan dalam satu jam tidak ada customer yang melakukan pembelian atau aktivasi lisensi. Customer yang sedang bekerja di Maya tidak membutuhkan cloud backend untuk melakukan smoothing atau mirroring skin weight. Dalam kondisi tersebut, apakah saya perlu mempertahankan sebuah application server yang terus berjalan?
+Misalnya, dalam satu jam tidak ada customer yang melakukan pembelian atau aktivasi lisensi. Customer yang sedang bekerja di Maya tidak membutuhkan cloud backend untuk melakukan smoothing atau mirroring skin weight. Dalam kondisi tersebut, apakah saya perlu mempertahankan sebuah application server yang terus berjalan?
 
-Ide dasar dari workload yang saya bangun pada AD Skin Tool adalah agar bersifat request-driven dan short-lived. Backend hanya bekerja ketika menerima request dan tidak membutuhkan application process yang berjalan secara terus-menerus untuk menjalankan licensing logic.
+Sejak awal, saya merancang workload licensing AD Skin Tool agar bersifat request-driven dan short-lived. Backend hanya bekerja ketika menerima request, sehingga licensing logic tidak membutuhkan application process yang berjalan secara terus-menerus.
 
-Pada tahap awal commercial release, saya belum bisa memprediksi jumlah customer dan distribusi traffic secara akurat. Sehingga arsitektur yang dapat melayani request ketika dibutuhkan tanpa harus menyediakan compute capacity secara tetap sudah lebih dari cukup.
+Pada tahap awal commercial release, saya belum bisa memprediksi jumlah customer dan distribusi traffic secara akurat. Karena itu, arsitektur yang dapat melayani request sesuai kebutuhan tanpa harus menyediakan compute capacity secara tetap sudah lebih dari cukup.
 
 <details class="architecture-diagram" open>
 <summary><strong>Workload Characteristics</strong> - <em>Karakteristik workload AD Skin Tool sebagai dasar pemilihan compute service.</em></summary>
@@ -40,20 +40,20 @@ Pada tahap awal commercial release, saya belum bisa memprediksi jumlah customer 
 - Tidak membutuhkan application server yang harus terus menyala.
 - Traffic belum dapat diprediksi dan kemungkinan tidak konstan.
 - Compute cost yang proporsional terhadap penggunaan.
-- Minim server management dan kompleksitas operasional.
-- Memiliki mekanisme untuk mengatur HTTP routes, throttling dan monitoring.
+- Server management dan kompleksitas operasional yang minimal.
+- Dukungan untuk HTTP routing, throttling dan monitoring.
 
 ## Options Considered
 
 ### Amazon EC2
 
-Seperti yang kita tahu, Amazon EC2 memberikan keleluasaan untuk menentukan operating system, runtime, compute capacity dan konfigurasi server.
+Amazon EC2 memberikan keleluasaan untuk menentukan operating system, runtime, compute capacity dan konfigurasi server.
 
-Jika menggunakan EC2, saya dapat menjalankan licensing backend sebagai Python application server yang menerima HTTP request. Namun, di samping itu, saya juga harus mengelola operating system, security patching, application process dan mekanisme recovery apabila process mengalami kegagalan.
+Jika menggunakan EC2, saya dapat menjalankan licensing backend sebagai Python application server yang menerima HTTP request. Namun, saya juga harus mengelola operating system, security patching, application process dan mekanisme recovery apabila process mengalami kegagalan.
 
 Jika traffic meningkat atau instance mengalami gangguan, saya perlu mempertimbangkan Auto Scaling, Load Balancer dan strategi availability sesuai kebutuhan sistem. Dengan mempertahankan instance agar selalu siap menerima request, compute capacity tetap berjalan meskipun tidak ada customer yang menggunakan licensing backend.
 
-Kontrol yang diberikan EC2 sangat bermanfaat ketika aplikasi membutuhkan runtime atau konfigurasi sistem yang spesifik. Namun, pada licensing backend AD Skin Tool, belum ada kebutuhan yang cukup kuat untuk menggunakan pendekatan tersebut saat ini.
+Kontrol yang diberikan EC2 sangat bermanfaat ketika aplikasi membutuhkan runtime atau konfigurasi sistem yang spesifik. Namun, kebutuhan licensing backend AD Skin Tool saat ini belum cukup untuk membenarkan penggunaan pendekatan tersebut.
 
 ### Amazon ECS dengan AWS Fargate
 
@@ -65,7 +65,7 @@ Untuk menjalankan HTTP backend yang selalu tersedia, saya juga perlu mempertahan
 
 Pendekatan ini menarik apabila licensing backend membutuhkan runtime yang lebih kompleks, memiliki banyak dependencies atau menjalankan long-running process.
 
-Pada kondisi AD Skin Tool saat ini, backend menggunakan Python dan AWS SDK untuk menjalankan operasi licensing yang relatif singkat. Containerization akan menambahkan komponen dan proses deployment yang manfaatnya belum sebanding dengan kebutuhan tool.
+Pada kondisi AD Skin Tool saat ini, backend menggunakan Python dan AWS SDK untuk menjalankan operasi licensing yang relatif singkat. Containerization akan menambah komponen dan tahapan deployment, sementara manfaatnya belum sebanding dengan kompleksitas tambahan tersebut.
 
 ### AWS Lambda
 
@@ -87,7 +87,7 @@ Karakteristik ini lebih sesuai dengan workload AD Skin Tool yang relatif ringan 
 
 Lambda sebenarnya dapat menerima HTTP request melalui Function URL tanpa menggunakan API Gateway. Pendekatan tersebut memungkinkan saya mengurangi satu komponen dalam arsitektur.
 
-Namun, AD Skin Tool memiliki beberapa jenis operasi yang diakses melalui HTTP routes berbeda. Saya ingin pengelolaan HTTP routes, throttling dan access logs memiliki lapisan tersendiri, terpisah dari licensing logic yang dijalankan oleh Lambda.
+Namun, AD Skin Tool memiliki beberapa jenis operasi yang diakses melalui HTTP routes berbeda. Saya ingin memisahkan pengelolaan HTTP routes, throttling dan access logs dari licensing logic yang dijalankan oleh Lambda.
 
 API Gateway juga memungkinkan perubahan routing di kemudian hari apabila sebagian workload perlu dipindahkan ke Lambda function yang berbeda.
 
@@ -104,7 +104,7 @@ Saya memilih Amazon API Gateway HTTP API dan AWS Lambda sebagai HTTP entry point
 
 API Gateway menerima HTTP request dari Freemius dan Maya client, kemudian meneruskannya ke Lambda melalui synchronous integration.
 
-Lambda menggunakan Python 3.12 dengan entry point handler.lambda_handler untuk menentukan licensing logic yang akan dijalankan berdasarkan HTTP method dan path yang diterima.
+Lambda menggunakan Python 3.12 dengan entry point `handler.lambda_handler`. Licensing logic yang dijalankan ditentukan berdasarkan HTTP method dan path yang diterima.
 
 Saat ini seluruh routes dalam satu environment menggunakan satu Lambda function. Saya memilih pendekatan shared function karena workload masih relatif sederhana dan belum membutuhkan pemisahan compute capacity untuk setiap operasi.
 
@@ -112,7 +112,7 @@ Saat ini seluruh routes dalam satu environment menggunakan satu Lambda function.
 
 Dengan pendekatan ini, saya tidak perlu mengelola operating system, application server atau container infrastructure secara langsung. Deployment backend juga dapat dilakukan menggunakan Python deployment package melalui AWS CDK.
 
-Sebagai konsekuensinya, saya tidak memiliki tingkat kontrol terhadap runtime yang sama seperti ketika menggunakan EC2 atau container. Ditambah lagi, Lambda dapat mengalami cold start ketika execution environment baru perlu disiapkan. Hal ini dapat menambah latency pada request tertentu.
+Sebagai konsekuensinya, kontrol terhadap runtime tidak sebesar ketika menggunakan EC2 atau container. Lambda juga dapat mengalami cold start ketika execution environment baru perlu disiapkan, sehingga menambah latency pada request tertentu.
 
 Selain itu, backend juga memiliki batas execution timeout dan concurrency, sedangkan API Gateway memiliki mekanisme throttling. Jika request yang datang melebihi kapasitas yang tersedia, request dapat ditolak meskipun licensing logic bekerja dengan benar.
 
@@ -126,7 +126,7 @@ Saat ini Maya menggunakan network timeout 8 detik, Lambda menggunakan execution 
 
 Apabila online validation mengalami gangguan sementara, customer yang masih memiliki signed entitlement yang valid dapat tetap menggunakan AD Skin Tool sesuai kebijakan offline access.
 
-Mekanisme ini tidak berarti bahwa seluruh request yang gagal dapat diabaikan. Trial dan aktivasi pertama tetap membutuhkan response yang berhasil dari backend. Selain itu, terdapat kemungkinan Maya berhenti menunggu response ketika Lambda masih menjalankan proses.
+Namun, tidak semua kegagalan request dapat ditoleransi. Memulai trial dan melakukan aktivasi pertama tetap membutuhkan response yang berhasil dari backend. Selain itu, terdapat kemungkinan Maya berhenti menunggu response ketika Lambda masih menjalankan proses.
 
 ### Capacity dan Throttling
 
@@ -148,6 +148,6 @@ Konfigurasi API Gateway, Lambda, HTTP routes, execution timeout dan reserved con
 
 Dalam functional testing yang telah saya lakukan, licensing request umumnya membutuhkan sekitar 1 sampai 2 detik secara end-to-end.
 
-Namun, pengujian tersebut belum mewakili concurrent requests atau peak traffic. Karena itu, konfigurasi saat ini masih perlu dievaluasi berdasarkan penggunaan produk yang sebenarnya.
+Namun, pengujian tersebut belum mencakup concurrent requests maupun peak traffic. Karena itu, konfigurasi saat ini masih perlu dievaluasi berdasarkan penggunaan produk yang sebenarnya.
 
 {{< adr-pager >}}
