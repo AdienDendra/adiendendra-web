@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-003"
 summary: "Pemilihan IAM, SSM Parameter Store dan AWS KMS untuk secret management, access control dan digital signing."
 description: "Pemilihan IAM, SSM Parameter Store dan AWS KMS untuk secret management, access control dan digital signing."
 date: 2026-12-06T00:39:33+11:00
-lastmod: 2026-12-06T00:39:33+11:00
+lastmod: 2026-12-14T22:32:07+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -21,11 +21,11 @@ adr_number: 3
 
 ## Context
 
-Dalam membangun licensing backend AD Skin Tool, saya tidak hanya perlu memastikan bahwa proses pembelian dan aktivasi lisensi dapat berjalan, tetapi juga bagaimana setiap informasi yang diproses dapat dipercaya dan dilindungi.
+Dalam membangun licensing backend AD Skin Tool, saya tidak hanya perlu memastikan proses pembelian dan aktivasi lisensi berjalan dengan baik, tetapi juga memastikan bahwa informasi yang diproses dapat dipercaya dan terlindungi.
 
-Sebagai ilustrasi, ketika seorang customer membeli AD Skin Tool, Freemius mengirimkan webhook yang kemudian diproses oleh Lambda. Setelah lisensi terdaftar di DynamoDB, customer dapat melakukan aktivasi melalui Autodesk Maya dan menggunakan tool tanpa harus selalu terhubung dengan internet.
+Misalnya, ketika seorang customer membeli AD Skin Tool, Freemius mengirimkan webhook yang kemudian diproses oleh Lambda. Setelah lisensi terdaftar di DynamoDB, customer dapat melakukan aktivasi melalui Autodesk Maya dan menggunakan tool tanpa harus selalu terhubung dengan internet.
 
-Dari alur tersebut, terdapat tiga pertanyaan yang menjadi perhatian saya:
+Dari alur tersebut, ada tiga pertanyaan yang menjadi perhatian saya:
 
 - Bagaimana backend memastikan bahwa webhook benar-benar berasal dari Freemius?
 - Bagaimana membatasi akses Lambda terhadap informasi sensitif dan AWS resources?
@@ -45,23 +45,17 @@ Ketiga pertanyaan tersebut menjadi dasar saya dalam merancang secret management,
 
 ### Secret Management
 
-Salah satu pendekatan yang dapat digunakan adalah menyimpan secret secara langsung pada environment variables Lambda. Meskipun AWS Lambda mendukung encryption at rest, pendekatan tersebut menjadikan nilai secret sebagai bagian dari konfigurasi function.
+Salah satu pendekatan yang dapat digunakan adalah menyimpan secret secara langsung pada environment variables Lambda. Meskipun AWS Lambda mendukung encryption at rest, pendekatan tersebut menjadikan nilai secret sebagai bagian dari konfigurasi function. Karena itu, saya memilih memisahkan pengelolaan secret dari konfigurasi Lambda agar nilai secret dapat dikelola secara independen.
 
-Saya lebih memilih memisahkan pengelolaan secret dari konfigurasi Lambda agar nilai secret dapat dikelola secara independen.
-
-AWS Secrets Manager sebenarnya dapat memenuhi kebutuhan tersebut, termasuk menyediakan dukungan untuk automatic rotation. Namun, karena saat ini saya hanya mengelola tiga secret dengan mekanisme rotation secara manual, SSM Parameter Store dengan SecureString sudah dapat memenuhi kebutuhan licensing backend dengan kompleksitas dan biaya yang proporsional.
+AWS Secrets Manager sebenarnya dapat memenuhi kebutuhan tersebut, termasuk menyediakan dukungan untuk automatic rotation. Namun, karena saat ini saya hanya mengelola tiga secret dan melakukan rotation secara manual, SSM Parameter Store dengan SecureString sudah dapat memenuhi kebutuhan licensing backend dengan biaya dan kompleksitas yang proporsional.
 
 ### Digital Signing
 
-Untuk mendukung penggunaan AD Skin Tool secara offline, Maya perlu menyimpan informasi entitlement pada komputer customer.
-
-Bayangkan jika informasi masa berlaku entitlement hanya disimpan dalam sebuah file JSON tanpa mekanisme verifikasi. Customer secara teknis dapat mengubah informasi tersebut, sehingga Maya tidak memiliki cara yang memadai untuk memastikan keasliannya.
+Untuk mendukung penggunaan AD Skin Tool secara offline, Maya perlu menyimpan informasi entitlement pada komputer customer. Bayangkan jika informasi masa berlaku entitlement hanya disimpan dalam sebuah file JSON tanpa mekanisme verifikasi. Customer secara teknis dapat mengubah informasi tersebut, sehingga Maya tidak memiliki cara yang memadai untuk memastikan keasliannya.
 
 Penggunaan HMAC dapat memberikan perlindungan terhadap integritas data, tetapi verifikasi membutuhkan shared secret yang sama dengan secret untuk menghasilkan HMAC. Artinya, secret tersebut perlu didistribusikan bersama aplikasi apabila verifikasi dilakukan secara lokal.
 
-Oleh karena itu, saya memilih asymmetric signing, yang memungkinkan proses signing dan verification dilakukan menggunakan dua key yang berbeda.
-
-Dengan AWS KMS, private key dapat tetap berada dalam pengelolaan AWS, sementara Maya hanya membutuhkan public key untuk melakukan verifikasi.
+Karena itu, saya memilih asymmetric signing, yang memungkinkan proses signing dan verification dilakukan menggunakan dua key yang berbeda. Dengan AWS KMS, private key dapat tetap berada dalam pengelolaan AWS, sementara Maya hanya membutuhkan public key untuk memverifikasi signature.
 
 ## Decision
 
@@ -77,11 +71,7 @@ Pada licensing backend AD Skin Tool, terdapat tiga secret yang disimpan mengguna
 | Freemius API Token | Memberikan otorisasi kepada Lambda untuk mengakses Freemius API. |
 | Fingerprint Pepper | Menghasilkan HMAC digest untuk identitas perangkat yang disimpan di DynamoDB. |
 
-Ketika Lambda membutuhkan salah satu secret tersebut, Lambda membaca nama parameter dari environment variables, kemudian mengambil nilainya melalui SSM Parameter Store.
-
-Dalam proses ini, AWS KMS digunakan untuk mengenkripsi nilai secret ketika disimpan dan mendekripsinya ketika diperlukan.
-
-Dengan demikian, environment variables Lambda hanya berisi referensi terhadap parameter, bukan nilai secret itu sendiri.
+Ketika membutuhkan salah satu secret tersebut, Lambda membaca nama parameter dari environment variables, kemudian mengambil nilainya melalui SSM Parameter Store. Dalam proses ini, AWS KMS digunakan untuk mengenkripsi nilai secret ketika disimpan dan mendekripsinya ketika diperlukan. Dengan demikian, environment variables Lambda hanya berisi referensi terhadap parameter, bukan nilai secret itu sendiri.
 
 <details class="architecture-diagram" open>
 <summary><strong>Secret Management</strong> - <em>Secret disimpan secara terpisah dari konfigurasi Lambda dan dilindungi melalui KMS encryption.</em></summary>
@@ -90,15 +80,9 @@ Dengan demikian, environment variables Lambda hanya berisi referensi terhadap pa
 
 ### IAM Access Control
 
-Meskipun Lambda membutuhkan akses terhadap beberapa AWS services, tidak semua operasi pada service tersebut diperlukan.
+Meskipun Lambda membutuhkan akses ke beberapa AWS services, tidak semua operasi pada service tersebut diperlukan. Sebagai contoh, Lambda perlu membaca dan memperbarui licensing records di DynamoDB, tetapi tidak perlu melakukan Scan terhadap seluruh tabel.
 
-Sebagai contoh, Lambda perlu membaca dan memperbarui licensing records di DynamoDB, tetapi tidak membutuhkan kemampuan melakukan Scan terhadap seluruh tabel.
-
-Untuk membatasi akses tersebut, saya menggunakan IAM execution role dengan permission yang ditentukan berdasarkan operasi dan resource ARN yang spesifik.
-
-Prinsip yang sama diterapkan terhadap akses ke SSM Parameter Store, AWS KMS dan CloudWatch Logs, sehingga Lambda hanya diberikan permission yang diperlukan untuk menjalankan tanggung jawabnya.
-
-Pendekatan ini dikenal sebagai Least Privilege Principle.
+Untuk membatasi akses tersebut, saya menggunakan IAM execution role dengan permission yang ditentukan berdasarkan operasi dan resource ARN yang spesifik. Prinsip yang sama saya terapkan pada akses ke SSM Parameter Store, AWS KMS dan CloudWatch Logs, sehingga Lambda hanya memiliki permission yang diperlukan untuk menjalankan tanggung jawabnya. Pendekatan ini dikenal sebagai principle of least privilege.
 
 <details class="architecture-diagram" open>
 <summary><strong>Least Privilege Access</strong> - <em>IAM menentukan permission Lambda terhadap resource yang spesifik. Diagram menampilkan ringkasan policy, bukan seluruh permission.</em></summary>
@@ -107,24 +91,16 @@ Pendekatan ini dikenal sebagai Least Privilege Principle.
 
 ### AWS KMS Asymmetric Signing
 
-Setelah customer berhasil melakukan aktivasi, Lambda membentuk entitlement payload yang berisi informasi mengenai device binding, waktu penerbitan, jadwal online validation dan waktu kedaluwarsa.
+Setelah customer berhasil melakukan aktivasi, Lambda membentuk entitlement payload yang berisi informasi mengenai device binding, waktu penerbitan, jadwal online validation dan waktu kedaluwarsa. Payload tersebut kemudian ditandatangani melalui AWS KMS menggunakan asymmetric key ECC_NIST_P256 dengan signing algorithm ECDSA_SHA_256. Maya menerima payload beserta digital signature dan menyimpannya secara lokal dalam file `licensing-state.json`.
 
-Payload tersebut kemudian ditandatangani melalui AWS KMS menggunakan asymmetric key ECC_NIST_P256 dengan signing algorithm ECDSA_SHA_256.
-
-Maya menerima payload beserta digital signature dan menyimpannya secara lokal dalam file licensing-state.json.
-
-Ketika customer menggunakan AD Skin Tool, Maya dapat memverifikasi signature, identitas perangkat dan masa berlaku entitlement menggunakan public key yang telah didistribusikan bersama aplikasi.
-
-Dengan mekanisme ini, Maya tidak perlu menghubungi AWS setiap kali customer menggunakan fitur AD Skin Tool.
+Ketika customer menggunakan AD Skin Tool, Maya dapat memverifikasi signature menggunakan public key yang telah didistribusikan bersama aplikasi, serta memeriksa identitas perangkat dan masa berlaku entitlement secara lokal. Dengan mekanisme ini, Maya tidak perlu menghubungi AWS setiap kali customer menggunakan fitur AD Skin Tool.
 
 <details class="architecture-diagram" open>
 <summary><strong>Entitlement Signing and Offline Verification</strong> - <em>Private key tetap berada di KMS, sedangkan Maya menggunakan public key untuk memverifikasi signed entitlement yang tersimpan secara lokal.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/adr-003/entitlement-signing-offline-verification.svg" >}}
 </details>
 
-Online validation baru diperlukan setelah tujuh hari, sedangkan entitlement yang masih valid dapat digunakan hingga batas 30 hari apabila koneksi ke licensing backend mengalami gangguan sementara.
-
-Setiap online validation yang berhasil akan menghasilkan signed entitlement baru dengan periode yang diperbarui.
+Untuk lisensi berbayar, online validation diperlukan setelah tujuh hari, sedangkan entitlement yang masih valid dapat digunakan hingga batas 30 hari apabila koneksi ke licensing backend mengalami gangguan sementara. Setiap online validation yang berhasil akan menghasilkan signed entitlement baru dengan periode yang diperbarui.
 
 <details class="architecture-diagram" open>
 <summary><strong>Entitlement Lifecycle</strong> - <em>Offline grace hanya berlaku jika online validation mengalami kegagalan sementara dan entitlement masih valid.</em></summary>
