@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-001"
 summary: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 description: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 date: 2026-12-03T23:50:54+11:00
-lastmod: 2026-12-14T16:04:00+11:00
+lastmod: 2026-12-14T22:22:59+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -61,9 +61,7 @@ Amazon ECS memungkinkan aplikasi dijalankan dalam container. Keuntungan mengguna
 
 Namun, saya tetap perlu menyiapkan container image, menyimpannya dalam container registry, menentukan task definition, serta mengelola deployment dan lifecycle dari aplikasi.
 
-Untuk menjalankan HTTP backend yang selalu tersedia, saya juga perlu mempertahankan container task yang siap menerima request atau menyediakan mekanisme lain untuk menjalankan task ketika diperlukan.
-
-Pendekatan ini menarik apabila licensing backend membutuhkan runtime yang lebih kompleks, memiliki banyak dependencies atau menjalankan long-running process.
+Untuk menjalankan HTTP backend yang selalu tersedia, saya juga perlu mempertahankan container task yang siap menerima request atau menyediakan mekanisme lain untuk menjalankan task ketika diperlukan. Pendekatan ini menarik apabila licensing backend membutuhkan runtime yang lebih kompleks, memiliki banyak dependencies atau menjalankan long-running process.
 
 Pada kondisi AD Skin Tool saat ini, backend menggunakan Python dan AWS SDK untuk menjalankan operasi licensing yang relatif singkat. Containerization akan menambah komponen dan tahapan deployment, sementara manfaatnya belum sebanding dengan kompleksitas tambahan tersebut.
 
@@ -71,25 +69,18 @@ Pada kondisi AD Skin Tool saat ini, backend menggunakan Python dan AWS SDK untuk
 
 AWS Lambda memungkinkan saya menjalankan licensing logic dalam bentuk function tanpa mengelola application server secara langsung.
 
-Ketika request diterima, Lambda menjalankan Python code untuk memproses request tersebut, berinteraksi dengan AWS services yang dibutuhkan, kemudian memberikan response.
+Ketika request diterima, Lambda menjalankan Python code untuk memproses request tersebut, berinteraksi dengan AWS services yang dibutuhkan, kemudian memberikan response. Setelah invocation selesai, AWS dapat mempertahankan execution environment untuk digunakan kembali pada request berikutnya atau menghentikannya ketika tidak diperlukan.
 
-Setelah invocation selesai, AWS dapat mempertahankan execution environment untuk digunakan kembali pada request berikutnya atau menghentikannya ketika tidak diperlukan.
-
-Dengan model on-demand yang saya gunakan, biaya compute Lambda mengikuti jumlah request dan execution duration, bukan durasi sebuah application server dipertahankan agar selalu siap menerima request.
-
-Karakteristik ini lebih sesuai dengan workload AD Skin Tool yang relatif ringan dan belum memiliki pola traffic yang konstan.
+Dengan model on-demand yang saya gunakan, biaya compute Lambda mengikuti jumlah request dan execution duration, bukan durasi sebuah application server yang dipertahankan agar selalu siap menerima request. Karakteristik ini lebih sesuai dengan workload AD Skin Tool yang relatif ringan dan belum memiliki pola traffic yang konstan.
 
 <details class="architecture-diagram" open>
 <summary><strong>Compute Lifecycle Comparison</strong> - <em>Perbandingan compute lifecycle untuk EC2 dan ECS/Fargate yang mempertahankan HTTP server siap menerima request, serta Lambda on-demand. Ilustrasi, bukan benchmark performa.</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/adr-001/compute-lifecycle-comparison.svg" >}}
 </details>
+
 ### Lambda Function URL dan Amazon API Gateway
 
-Lambda sebenarnya dapat menerima HTTP request melalui Function URL tanpa menggunakan API Gateway. Pendekatan tersebut memungkinkan saya mengurangi satu komponen dalam arsitektur.
-
-Namun, AD Skin Tool memiliki beberapa jenis operasi yang diakses melalui HTTP routes berbeda. Saya ingin memisahkan pengelolaan HTTP routes, throttling dan access logs dari licensing logic yang dijalankan oleh Lambda.
-
-API Gateway juga memungkinkan perubahan routing di kemudian hari apabila sebagian workload perlu dipindahkan ke Lambda function yang berbeda.
+Lambda sebenarnya dapat menerima HTTP request melalui Function URL tanpa menggunakan API Gateway. Pendekatan tersebut memungkinkan saya mengurangi satu komponen dalam arsitektur. Namun, AD Skin Tool memiliki beberapa jenis operasi yang diakses melalui HTTP routes berbeda. Saya ingin memisahkan pengelolaan HTTP routes, throttling dan access logs dari licensing logic yang dijalankan oleh Lambda. API Gateway juga memungkinkan perubahan routing di kemudian hari apabila sebagian workload perlu dipindahkan ke Lambda function yang berbeda.
 
 Saya memilih HTTP API dibandingkan REST API karena kebutuhan saat ini dapat dipenuhi melalui routing, Lambda integration, throttling dan monitoring. Fitur tambahan REST API seperti response caching dan usage plans belum diperlukan.
 
@@ -100,23 +91,17 @@ Saya memilih HTTP API dibandingkan REST API karena kebutuhan saat ini dapat dipe
 
 ## Decision
 
-Saya memilih Amazon API Gateway HTTP API dan AWS Lambda sebagai HTTP entry point dan compute service untuk licensing backend AD Skin Tool.
+Saya memilih Amazon API Gateway HTTP API dan AWS Lambda sebagai HTTP entry point dan compute service untuk licensing backend AD Skin Tool. Dalam arsitektur ini, API Gateway menerima HTTP request dari Freemius dan Maya client, kemudian meneruskannya ke Lambda melalui synchronous integration.
 
-API Gateway menerima HTTP request dari Freemius dan Maya client, kemudian meneruskannya ke Lambda melalui synchronous integration.
-
-Lambda menggunakan Python 3.12 dengan entry point `handler.lambda_handler`. Licensing logic yang dijalankan ditentukan berdasarkan HTTP method dan path yang diterima.
-
-Saat ini seluruh routes dalam satu environment menggunakan satu Lambda function. Saya memilih pendekatan shared function karena workload masih relatif sederhana dan belum membutuhkan pemisahan compute capacity untuk setiap operasi.
+Lambda menggunakan Python 3.12 dengan entry point `handler.lambda_handler`. Licensing logic yang dijalankan ditentukan berdasarkan HTTP method dan path yang diterima. Saat ini seluruh routes dalam satu environment menggunakan satu Lambda function. Saya memilih pendekatan shared function karena workload masih relatif sederhana dan belum membutuhkan pemisahan compute capacity untuk setiap operasi.
 
 ## Consequences
 
 Dengan pendekatan ini, saya tidak perlu mengelola operating system, application server atau container infrastructure secara langsung. Deployment backend juga dapat dilakukan menggunakan Python deployment package melalui AWS CDK.
 
-Sebagai konsekuensinya, kontrol terhadap runtime tidak sebesar ketika menggunakan EC2 atau container. Lambda juga dapat mengalami cold start ketika execution environment baru perlu disiapkan, sehingga menambah latency pada request tertentu.
+Sebagai konsekuensinya, kontrol terhadap runtime tidak sebesar ketika menggunakan EC2 atau container. Lambda juga dapat mengalami cold start saat execution environment baru dibuat, sehingga menambah latency pada request tertentu.
 
-Selain itu, backend juga memiliki batas execution timeout dan concurrency, sedangkan API Gateway memiliki mekanisme throttling. Jika request yang datang melebihi kapasitas yang tersedia, request dapat ditolak meskipun licensing logic bekerja dengan benar.
-
-Arsitektur ini juga memiliki ketergantungan terhadap AWS managed services dan integration model yang digunakan.
+Selain itu, backend juga memiliki batas execution timeout dan concurrency, sedangkan API Gateway memiliki mekanisme throttling. Jika request yang datang melebihi kapasitas yang tersedia, request dapat ditolak meskipun licensing logic bekerja dengan benar. Arsitektur ini juga memiliki ketergantungan terhadap AWS managed services dan integration model yang digunakan.
 
 ## Mitigation Plan
 
@@ -124,9 +109,7 @@ Arsitektur ini juga memiliki ketergantungan terhadap AWS managed services dan in
 
 Saat ini Maya menggunakan network timeout 8 detik, Lambda menggunakan execution timeout 10 detik, dan API Gateway menggunakan integration timeout 11 detik. Licensing request dijalankan melalui background worker di Maya agar proses komunikasi dengan backend tidak memblokir Maya main thread.
 
-Apabila online validation mengalami gangguan sementara, customer yang masih memiliki signed entitlement yang valid dapat tetap menggunakan AD Skin Tool sesuai kebijakan offline access.
-
-Namun, tidak semua kegagalan request dapat ditoleransi. Memulai trial dan melakukan aktivasi pertama tetap membutuhkan response yang berhasil dari backend. Selain itu, terdapat kemungkinan Maya berhenti menunggu response ketika Lambda masih menjalankan proses.
+Apabila online validation mengalami gangguan sementara, customer yang masih memiliki signed entitlement yang valid dapat tetap menggunakan AD Skin Tool sesuai kebijakan offline access. Namun, tidak semua kegagalan request dapat ditoleransi. Memulai trial dan melakukan aktivasi pertama tetap membutuhkan response yang berhasil dari backend. Selain itu, terdapat kemungkinan Maya berhenti menunggu response ketika Lambda masih menjalankan proses.
 
 ### Capacity dan Throttling
 
@@ -138,15 +121,11 @@ Detail mengenai timeout, throttling, monitoring dan recovery dibahas lebih lanju
 
 ### Perubahan Karakteristik Workload
 
-Pemilihan Lambda didasarkan pada kebutuhan AD Skin Tool saat ini, bukan keputusan bahwa seluruh workload harus selalu menggunakan serverless function.
-
-Apabila di kemudian hari backend membutuhkan long-running process, persistent application server atau runtime control yang lebih besar, saya akan mengevaluasi kembali alternatif seperti Amazon ECS dengan AWS Fargate atau Amazon EC2.
+Pemilihan Lambda didasarkan pada kebutuhan AD Skin Tool saat ini, bukan keputusan bahwa seluruh workload harus selalu menggunakan serverless function. Apabila di kemudian hari backend membutuhkan long-running process, persistent application server atau runtime control yang lebih besar, saya akan mengevaluasi kembali alternatif seperti Amazon ECS dengan AWS Fargate atau Amazon EC2.
 
 ## Verification
 
-Konfigurasi API Gateway, Lambda, HTTP routes, execution timeout dan reserved concurrency dapat diperiksa melalui infrastructure code yang digunakan untuk membangun licensing backend.
-
-Dalam functional testing yang telah saya lakukan, licensing request umumnya membutuhkan sekitar 1 sampai 2 detik secara end-to-end.
+Konfigurasi API Gateway, Lambda, HTTP routes, execution timeout dan reserved concurrency dapat diperiksa melalui infrastructure code yang digunakan untuk membangun licensing backend. Dalam functional testing yang telah saya lakukan, licensing request umumnya membutuhkan sekitar 1 sampai 2 detik secara end-to-end.
 
 Namun, pengujian tersebut belum mencakup concurrent requests maupun peak traffic. Karena itu, konfigurasi saat ini masih perlu dievaluasi berdasarkan penggunaan produk yang sebenarnya.
 
