@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-adr-002"
 summary: "Why I chose DynamoDB based on access patterns, single-table design and data consistency."
 description: "Why I chose DynamoDB based on access patterns, single-table design and data consistency."
 date: 2026-12-05T21:48:17+11:00
-lastmod: 2026-12-14T21:46:00+11:00
+lastmod: 2026-12-14T22:00:45+11:00
 tags: ["maya", "ad-skin-tool", "licensing", "architecture"]
 categories: ["documentation"]
 comments: true
@@ -89,7 +89,7 @@ Beyond deciding how the data is accessed, I also need to ensure it remains consi
 
 Imagine a licence already has one active device. Two new devices then attempt activation at the same time. Both requests could read the same information and assume there is still one activation slot available.
 
-To prevent this, I use conditional writes and DynamoDB transactions. The active device count and the device's activation status are updated within a single transaction.
+To prevent this, I use conditional writes and DynamoDB transactions so that the active device count and the device's activation status are updated within a single transaction.
 
 If the state of the data has changed, the transaction is cancelled and the backend reads the licence status again before deciding whether activation can proceed. This mechanism keeps the active device count in the licence record consistent with the activation status of each device.
 
@@ -100,7 +100,7 @@ If the state of the data has changed, the transaction is cancelled and the backe
 
 ## Consequences
 
-Although DynamoDB reduces the need to manage a database server, one of the trade-offs is flexibility in the data model. The data structure needs to be designed around the application's access patterns from the outset.
+Although DynamoDB reduces the need to manage a database server, it comes with a trade-off in data model flexibility, as the data structure needs to be designed around the application's access patterns from the outset.
 
 If I later need to search by additional attributes or support more complex reporting, I will need to reassess the data structure or add a secondary index.
 
@@ -112,7 +112,7 @@ To maintain data consistency, I use conditional writes, strongly consistent read
 
 Beyond consistency, I also consider data retention. For example, I retain trial records after the 48-hour trial period ends so that a device with the same identifier cannot start another trial. In production, Point-in-Time Recovery and deletion protection are also enabled to protect licensing data.
 
-As customer numbers grow, I will assess scalability by reviewing read and write consumption, latency, throttling, transaction conflicts and partition key distribution.
+In terms of scalability, I will review read and write consumption, latency, throttling, transaction conflicts and partition key distribution as customer numbers grow.
 
 ## Verification
 
