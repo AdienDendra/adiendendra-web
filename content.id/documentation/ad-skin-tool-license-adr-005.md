@@ -1,5 +1,5 @@
 ---
-title: "ADR-005: Development & Production Isolation"
+title: "ADR-005: Pemisahan Environment Development dan Production"
 translationKey: "ad-skin-tool-license-adr-005"
 summary: "Pemisahan AWS resources, IAM permissions, cryptographic trust dan artifact parity antara Development dan Production."
 description: "Pemisahan AWS resources, IAM permissions, cryptographic trust dan artifact parity antara Development dan Production."

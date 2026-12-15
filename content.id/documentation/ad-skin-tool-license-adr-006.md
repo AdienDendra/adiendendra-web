@@ -1,5 +1,5 @@
 ---
-title: "ADR-006: Monitoring, Failure Handling & Reliability"
+title: "ADR-006: Monitoring, Penanganan Kegagalan dan Reliability"
 translationKey: "ad-skin-tool-license-adr-006"
 summary: "Monitoring, failure recovery, client-side validation dan capacity planning pada licensing backend."
 description: "Monitoring, failure recovery, client-side validation dan capacity planning pada licensing backend."

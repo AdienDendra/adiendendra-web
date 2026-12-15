@@ -1,5 +1,5 @@
 ---
-title: "ADR-007: Trial Session Validation & Monotonic Clock"
+title: "ADR-007: Validasi Sesi Trial dan Penggunaan Monotonic Clock"
 translationKey: "ad-skin-tool-license-adr-007"
 summary: "Authoritative server time, signed entitlement dan offline trial enforcement dalam satu Maya process."
 description: "Keputusan arsitektural untuk trial 48 jam dengan validasi per Maya process dan monotonic clock."

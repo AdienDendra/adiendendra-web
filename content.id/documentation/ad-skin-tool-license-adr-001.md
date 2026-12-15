@@ -1,5 +1,5 @@
 ---
-title: "ADR-001: Use API Gateway and Lambda for the Licensing Backend"
+title: "ADR-001: Pemilihan API Gateway dan Lambda untuk Licensing Backend"
 translationKey: "ad-skin-tool-license-adr-001"
 summary: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."
 description: "Alasan pemilihan API Gateway HTTP API dan AWS Lambda, alternatif compute, konsekuensi dan mitigasi."

@@ -1,5 +1,5 @@
 ---
-title: "ADR-002: Use DynamoDB as the Licensing Database"
+title: "ADR-002: Pemilihan DynamoDB sebagai Database Lisensi"
 translationKey: "ad-skin-tool-license-adr-002"
 summary: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."
 description: "Pemilihan DynamoDB berdasarkan access pattern, single-table design dan data consistency."

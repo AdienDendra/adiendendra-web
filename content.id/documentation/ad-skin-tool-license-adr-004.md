@@ -1,5 +1,5 @@
 ---
-title: "ADR-004: Authenticate Webhooks and Ensure Idempotent Processing"
+title: "ADR-004: Autentikasi Webhook dan Penerapan Idempotent Processing"
 translationKey: "ad-skin-tool-license-adr-004"
 summary: "Webhook authentication, idempotency dan konsistensi data transaksi pada licensing backend."
 description: "Webhook authentication, idempotency dan konsistensi data transaksi pada licensing backend."

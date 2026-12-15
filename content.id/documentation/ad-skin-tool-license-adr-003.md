@@ -1,5 +1,5 @@
 ---
-title: "ADR-003: Protect Licensing Secrets and Signing Keys with IAM, SSM, and KMS"
+title: "ADR-003: Perlindungan Licensing Secrets dan Signing Keys dengan IAM, SSM dan KMS"
 translationKey: "ad-skin-tool-license-adr-003"
 summary: "Pemilihan IAM, SSM Parameter Store dan AWS KMS untuk secret management, access control dan digital signing."
 description: "Pemilihan IAM, SSM Parameter Store dan AWS KMS untuk secret management, access control dan digital signing."
