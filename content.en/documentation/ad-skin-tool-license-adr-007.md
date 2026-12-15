@@ -95,6 +95,6 @@ I carried out testing in AWS Development using Maya 2027 on Windows. The trial w
 
 I also allowed the trial to run until it expired without an internet connection. Before the deadline, the trial remained active. Once the deadline was reached, the client displayed an expired status. When Maya was reopened with an internet connection, the backend confirmed that the trial had expired.
 
-The request flow and time calculations are explained in [Technical Workflow](https://adiendendra.com/id/documentation/ad-skin-tool-license-workflow/).
+The request flow and time calculations are explained in [Technical Workflow](/en/documentation/ad-skin-tool-license-workflow/).
 
 {{< adr-pager >}}

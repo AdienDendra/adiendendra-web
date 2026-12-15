@@ -11,10 +11,11 @@
 {{- end -}}
 <nav class="skinarch-navigation" aria-label="Architecture documentation">
   {{- range $parts }}
-  {{- $href := printf "documentation/%s/" .slug | relLangURL -}}
-  {{- if and (eq $.Page.Language.Lang "en") (ne .key "overview") -}}
-    {{- $href = printf "/id/documentation/%s/" .slug -}}
+  {{- $part := . -}}
+  {{- with $.Page.Site.GetPage (printf "/documentation/%s" $part.slug) }}
+  <a href="{{ .RelPermalink }}"{{ if eq $current $part.key }} aria-current="page"{{ end }}>{{ $part.title }}</a>
+  {{- else -}}
+    {{- errorf "Missing architecture page %s for language %s at %s" $part.slug $.Page.Language.Lang $.Position -}}
   {{- end -}}
-  <a href="{{ $href }}"{{ if eq $current .key }} aria-current="page"{{ end }}>{{ .title }}</a>
   {{- end }}
 </nav>

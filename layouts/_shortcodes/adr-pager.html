@@ -2,8 +2,15 @@
 {{- if or (lt $number 1) (gt $number 7) -}}
   {{- errorf "Invalid adr_number at %s (expected 1 to 7)" .Position -}}
 {{- end -}}
-{{- $indexURL := "documentation/ad-skin-tool-license-adr/" | relLangURL -}}
+{{- $indexPage := .Page.Site.GetPage "/documentation/ad-skin-tool-license-adr" -}}
+{{- if not $indexPage -}}
+  {{- errorf "Missing ADR index for language %s at %s" .Page.Language.Lang .Position -}}
+{{- end -}}
+{{- $indexURL := $indexPage.RelPermalink -}}
 {{- $indexLabel := "Kembali ke Architecture Decision Records" -}}
+{{- if eq .Page.Language.Lang "en" -}}
+  {{- $indexLabel = "Back to Architecture Decision Records" -}}
+{{- end -}}
 {{- $prevURL := $indexURL -}}
 {{- $prevLabel := $indexLabel -}}
 {{- $nextURL := $indexURL -}}
