@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow-commerce"
 summary: "Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund."
 description: "Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund."
 date: 2026-12-16T23:06:42+11:00
-lastmod: 2026-12-16T23:25:53+11:00
+lastmod: 2026-12-16T23:32:18+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -19,7 +19,7 @@ workflow_number: 2
 
 {{< workflow-pager >}}
 
-## Purchase Event
+## Event Pembelian
 
 Ketika customer menekan tombol **Buy License**, AD Skin Tool membuka halaman checkout Freemius melalui browser, sehingga seluruh proses pembayaran berlangsung di Freemius tanpa melibatkan AWS secara langsung.
 
@@ -31,7 +31,7 @@ POST /v1/webhooks/freemius
 
 API Gateway menerima request tersebut dan meneruskannya ke Lambda. Informasi yang diterima melalui webhook antara lain event ID, product ID, payment ID, license ID dan payment environment.
 
-## Webhook Authentication
+## Autentikasi Webhook
 
 Sebelum memproses informasi pembelian, Lambda perlu memastikan bahwa request tersebut berasal dari pihak yang memiliki webhook signing secret. Freemius menggunakan Product Secret Key untuk menghasilkan HMAC-SHA256 berdasarkan raw request body, kemudian menyertakan hasilnya pada HTTP header `x-signature`. Sedangkan Lambda mengambil secret yang sama dari SSM Parameter Store untuk melakukan perhitungan HMAC-SHA256 terhadap request body yang diterima.
 
@@ -51,18 +51,18 @@ if not hmac.compare_digest(
 
 Jika kedua digest identik, Lambda melanjutkan proses dengan membaca JSON payload, sedangkan request dengan signature yang tidak valid akan ditolak sebelum Lambda mengakses data lisensi di DynamoDB maupun Freemius API.
 
-## Environment Verification
+## Verifikasi Environment
 
 Development dan Production memiliki webhook endpoint masing-masing, tetapi keduanya dapat menerima event dari produk Freemius yang sama. Oleh karena itu, Lambda membedakan transaksi berdasarkan payment environment yang terdapat pada webhook yang telah diverifikasi.
 
-| Payment environment | AWS Environment |
+| Payment Environment | AWS Environment |
 | --- | --- |
 | `1` (Sandbox) | Development |
 | `0` (Live) | Production |
 
 Misalnya, ketika saya melakukan simulasi pembelian melalui Freemius Sandbox, Production dapat menerima webhook yang sama dengan Development. Dalam kondisi tersebut, Production akan mengembalikan HTTP 200 dengan outcome `IGNORED_ENVIRONMENT` tanpa melakukan perubahan terhadap DynamoDB.
 
-## License Registration
+## Pencatatan Lisensi
 
 Webhook `payment.created` memberikan referensi license ID yang digunakan Lambda untuk mengambil informasi lisensi melalui Freemius API. Sebelum melakukan request tersebut, Lambda memeriksa apakah event sudah pernah diproses. Untuk mengakses Freemius API, Lambda menggunakan API bearer token yang tersimpan di SSM Parameter Store melalui endpoint berikut:
 
@@ -82,15 +82,15 @@ key_hash = hashlib.sha256(
 Dengan mekanisme ini, AWS tidak perlu menyimpan license key dalam bentuk aslinya di DynamoDB.
 
 <details class="architecture-diagram" open>
-<summary><strong>Purchase Ingestion Workflow</strong> <em>(Alur pencatatan pembelian dari Freemius ke AWS)</em></summary>
+<summary><strong>Alur Pencatatan Pembelian</strong> <em>(Alur pencatatan pembelian dari Freemius ke AWS)</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/workflow/purchase-ingestion.svg" >}}
 </details>
 
-## Atomic Write and Idempotency
+## Atomic Write dan Idempotency
 
 Setiap pembelian yang berhasil diproses menghasilkan tiga record di DynamoDB.
 
-| Record | Tanggung jawab |
+| Record | Tanggung Jawab |
 | --- | --- |
 | `WEBHOOK` | Mencatat event yang sudah diproses. |
 | `LICENSE` | Menyimpan informasi dan status lisensi. |
@@ -100,7 +100,7 @@ Ketiga record tersebut ditulis melalui satu operasi `TransactWriteItems`, sehing
 
 Freemius dapat mengirimkan webhook yang sama lebih dari satu kali. Oleh karena itu, Lambda menggunakan event ID dan informasi transaksi yang tersimpan pada record `WEBHOOK` untuk mengenali duplicate event. Jika event yang sama sudah berhasil diproses, Lambda mengembalikan HTTP 200 dengan outcome `DUPLICATE` tanpa mencatat pembelian kembali. Selain itu, conditional write memastikan bahwa dua webhook yang diterima secara bersamaan tidak menyebabkan perubahan data yang tidak konsisten.
 
-## Refund and License Revocation
+## Refund dan Pencabutan Lisensi
 
 Ketika refund terjadi, Freemius mengirimkan event `payment.refund` melalui endpoint yang sama. Lambda kemudian menggunakan Freemius API untuk memeriksa hubungan antara transaksi pembelian dan refund, termasuk nilai pembayaran, pajak dan status lisensi. Pemeriksaan ini diperlukan karena tidak semua refund mengakibatkan pencabutan lisensi. Misalnya, Freemius dapat melakukan refund untuk keperluan koreksi pajak tanpa membatalkan lisensi customer.
 
@@ -108,17 +108,17 @@ Jika full refund dan pembatalan lisensi telah terkonfirmasi, Lambda mengubah sta
 
 Perubahan status tersebut tidak langsung dikirimkan ke Maya Client, sehingga client baru mengetahui bahwa lisensi telah dicabut ketika melakukan online validation.
 
-## Failure and Recovery
+## Penanganan Kegagalan dan Recovery
 
 Jika Freemius API atau DynamoDB mengalami gangguan sebelum transaksi berhasil disimpan, Lambda mengembalikan error response agar pengiriman webhook dapat dicoba kembali. Namun, apabila transaksi sudah berhasil disimpan tetapi response tidak diterima oleh Freemius, pengiriman ulang webhook akan dikenali sebagai duplicate event.
 
 CloudWatch mencatat event ID, request ID dan processing outcome yang dapat digunakan untuk melakukan tracing tanpa mencatat license key maupun credential yang bersifat sensitif.
 
-## Development Verification
+## Pengujian di Development
 
 Pengujian menggunakan Freemius Sandbox pada 19 dan 21 November 2026 menunjukkan hasil berikut:
 
-| Scenario | Observed result |
+| Skenario | Hasil Pengujian |
 | --- | --- |
 | Successful purchase | `PURCHASE_RECORDED` |
 | Webhook redelivery | `DUPLICATE` |
