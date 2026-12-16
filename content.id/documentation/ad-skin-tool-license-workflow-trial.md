@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow-trial"
 summary: "Aktivasi trial, session validation, monotonic clock dan akses offline."
 description: "Aktivasi trial, session validation, monotonic clock dan akses offline."
 date: 2026-12-03T00:51:56+11:00
-lastmod: 2026-12-16T23:06:42+11:00
+lastmod: 2026-12-16T23:32:18+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -19,7 +19,7 @@ workflow_number: 1
 
 {{< workflow-pager >}}
 
-## Start Trial
+## Aktivasi Trial
 
 Ketika customer menekan **Start 48-Hour Trial**, Maya mengirimkan device fingerprint ke endpoint `POST /v1/trial/start`. Client tidak mengirimkan tanggal, jam atau timezone komputer customer.
 
@@ -34,7 +34,7 @@ Jika record sudah tersedia, Lambda menggunakan kembali start dan expiry yang ter
 
 Untuk trial yang masih aktif, Lambda meminta KMS menandatangani entitlement. Client kemudian memverifikasi signature menggunakan public key, memastikan entitlement sesuai dengan perangkat customer, serta menyimpan signed entitlement awal di `licensing-state.json`.
 
-## Session Validation
+## Validasi Sesi
 
 Setelah trial diaktifkan, customer dapat menggunakan AD Skin Tool tanpa koneksi internet selama sesi Maya yang sama. Namun, ketika Maya ditutup dan dibuka kembali, AD Skin Tool perlu mengetahui sisa durasi trial berdasarkan waktu server.
 
@@ -46,14 +46,14 @@ Jika trial masih aktif, Lambda mengembalikan signed entitlement dengan waktu pen
 
 Apabila Maya dibuka tanpa koneksi internet, fitur yang memerlukan lisensi belum dapat digunakan sampai validasi berhasil. Customer dapat menekan **Retry Now** setelah koneksi kembali tersedia. Selama Maya masih berjalan dalam sesi yang sudah tervalidasi, customer dapat membuka kembali panel AD Skin Tool atau berpindah scene tanpa memerlukan validasi ulang.
 
-## Unix Epoch and Monotonic Clock
+## Unix Epoch dan Monotonic Clock
 
 Dalam implementasi ini, Unix timestamp dan monotonic clock sama-sama menggunakan satuan detik, tetapi keduanya memiliki referensi waktu yang berbeda. Unix timestamp dihitung berdasarkan titik awal 1 Januari 1970 pukul 00:00 UTC. Customer di Sydney dan Jakarta dapat melihat jam lokal yang berbeda pada saat yang sama, tetapi timestamp yang merepresentasikan titik waktu tersebut tetap sama. Lambda menggunakan waktu server sebagai referensi agar perubahan jam komputer customer tidak menentukan masa berlaku trial. Sedangkan monotonic clock tidak merepresentasikan tanggal atau jam kalender, melainkan digunakan untuk mengukur durasi yang telah berlalu pada perangkat tersebut.
 
 Misalnya, customer membuka Maya kembali setelah trial berjalan selama 36 jam. Server memberikan entitlement dengan sisa waktu 12 jam atau 43200 detik. Jika monotonic clock saat request dimulai menunjukkan angka 5000, client menetapkan deadline pada angka 48200.
 
 <details class="architecture-diagram" open>
-<summary><strong>From Server Epoch to Monotonic Deadline</strong> <em>(Ilustrasi dengan sisa trial 12 jam)</em></summary>
+<summary><strong>Dari Server Epoch ke Monotonic Deadline</strong> <em>(Ilustrasi dengan sisa trial 12 jam)</em></summary>
 {{< architecture-diagram "diagrams/ad-skin-tool-license-architecture/adr-007/epoch-monotonic-timeline.svg" >}}
 </details>
 
@@ -72,13 +72,13 @@ expired = trial_clock() >= monotonic_deadline
 
 Client mengambil nilai monotonic sebelum request dikirim agar waktu yang digunakan selama request ikut mengurangi sisa trial secara konservatif. Setelah deadline ditentukan, client tidak lagi menggunakan system epoch untuk menghitung sisa trial selama sesi tersebut, sehingga memundurkan jam Windows tidak mengubah monotonic deadline. Client juga tidak perlu menjalankan countdown secara terus-menerus karena cukup membaca nilai monotonic saat status lisensi atau protected action diperiksa.
 
-## Offline Access and Expiry
+## Akses Offline dan Masa Berlaku Trial
 
 Setelah validasi berhasil, customer dapat menggunakan seluruh fitur trial tanpa koneksi internet hingga deadline tercapai. Feature gate memeriksa masa berlaku trial saat protected action dijalankan, sehingga operasi akan ditolak apabila deadline sudah tercapai. Sedangkan tampilan License window yang tidak sedang digunakan mungkin baru diperbarui ketika status diperiksa kembali.
 
 Ketika Maya ditutup dan dibuka kembali, client membentuk deadline baru berdasarkan sisa waktu dari server. Mekanisme ini tidak memperpanjang expiry awal yang tersimpan di DynamoDB.
 
-## Development Verification
+## Pengujian di Development
 
 Pengujian pada Maya 2027 di Windows menunjukkan bahwa session validation, offline access, reconnect, clock rollback, sleep dan restart bekerja sesuai ekspektasi. Hasil clock rollback menunjukkan bahwa remaining duration tetap berkurang meskipun jam komputer dimundurkan.
 
