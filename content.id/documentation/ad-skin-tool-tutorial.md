@@ -1,5 +1,5 @@
 ---
-title: "Dokumentasi & Tutorial AD Skin Tool"
+title: "AD Skin Tool: Dokumentasi & Tutorial"
 translationKey: "ad-skin-tool-tutorial"
 summary: "Panduan untuk workflow AD Skin Tool di Autodesk Maya."
 description: "Panduan load mesh, pengelolaan influence, bind, flood, smooth, visualisasi skin weights, mirror, dan transfer dengan AD Skin Tool."

@@ -1,5 +1,5 @@
 ---
-title: "AD Skin Tool License Guide"
+title: "AD Skin Tool: License Guide"
 translationKey: "ad-skin-tool-license"
 summary: "Start the trial, purchase and activate a licence, manage devices, and understand online validation and offline access."
 description: "A guide to the AD Skin Tool License window, including the trial of 48 hours, checkout, activation, device deactivation, automatic validation, and offline access."

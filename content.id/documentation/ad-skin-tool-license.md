@@ -1,5 +1,5 @@
 ---
-title: "Panduan Lisensi AD Skin Tool"
+title: "AD Skin Tool: Panduan Lisensi"
 translationKey: "ad-skin-tool-license"
 summary: "Memulai trial, membeli dan mengaktifkan lisensi, mengelola perangkat, serta memahami validasi online dan akses offline."
 description: "Panduan jendela License AD Skin Tool, meliputi trial 48 jam, checkout, aktivasi lisensi, deaktivasi perangkat, validasi otomatis, dan akses offline."
