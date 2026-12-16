@@ -19,16 +19,16 @@ ShowPostNavLinks: false
 Technical Workflow membahas bagaimana setiap jalur komunikasi pada licensing system AD Skin Tool bekerja, mulai dari pencatatan pembelian hingga penggunaan lisensi di Autodesk Maya.
 
 <div class="skinarch-adr-index">
-<a class="skinarch-adr-card skinarch-adr-purple" href="/id/documentation/ad-skin-tool-license-workflow-commerce/">
-<div class="skinarch-adr-card-meta"><span>Freemius ↔ AWS</span></div>
-<h2 class="skinarch-adr-card-title">Commerce Integration</h2>
-<p>Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund.</p>
-<span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
-</a>
 <a class="skinarch-adr-card skinarch-adr-orange" href="/id/documentation/ad-skin-tool-license-workflow-trial/">
 <div class="skinarch-adr-card-meta"><span>Maya Trial ↔ AWS</span></div>
 <h2 class="skinarch-adr-card-title">Trial Licensing</h2>
 <p>Aktivasi trial, session validation, monotonic clock dan akses offline.</p>
+<span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
+</a>
+<a class="skinarch-adr-card skinarch-adr-purple" href="/id/documentation/ad-skin-tool-license-workflow-commerce/">
+<div class="skinarch-adr-card-meta"><span>Freemius ↔ AWS</span></div>
+<h2 class="skinarch-adr-card-title">Commerce Integration</h2>
+<p>Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund.</p>
 <span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
 </a>
 <a class="skinarch-adr-card skinarch-adr-blue" href="/id/documentation/ad-skin-tool-license-workflow-paid/">

@@ -1,6 +1,6 @@
 {{- $number := int .Page.Params.workflow_number -}}
-{{- $parts := slice "commerce" "trial" "paid" -}}
-{{- $titles := slice "Commerce Integration" "Trial Licensing" "Paid Licensing" -}}
+{{- $parts := slice "trial" "commerce" "paid" -}}
+{{- $titles := slice "Trial Licensing" "Commerce Integration" "Paid Licensing" -}}
 {{- if or (lt $number 1) (gt $number 3) -}}
   {{- errorf "Invalid workflow_number at %s (expected 1 to 3)" .Position -}}
 {{- end -}}

@@ -19,16 +19,16 @@ ShowPostNavLinks: false
 The Technical Workflow covers how each communication path in the AD Skin Tool licensing system works, from purchase registration to licence usage in Autodesk Maya.
 
 <div class="skinarch-adr-index">
-<a class="skinarch-adr-card skinarch-adr-purple" href="/en/documentation/ad-skin-tool-license-workflow-commerce/">
-<div class="skinarch-adr-card-meta"><span>Freemius ↔ AWS</span><span class="skinarch-adr-status">Coming soon</span></div>
-<h2 class="skinarch-adr-card-title">Commerce Integration</h2>
-<p>Purchases, webhook authentication, licence registration, idempotency and refunds.</p>
-<span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
-</a>
 <a class="skinarch-adr-card skinarch-adr-orange" href="/en/documentation/ad-skin-tool-license-workflow-trial/">
 <div class="skinarch-adr-card-meta"><span>Maya Trial ↔ AWS</span></div>
 <h2 class="skinarch-adr-card-title">Trial Licensing</h2>
 <p>Trial activation, session validation, monotonic clock and offline access.</p>
+<span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
+</a>
+<a class="skinarch-adr-card skinarch-adr-purple" href="/en/documentation/ad-skin-tool-license-workflow-commerce/">
+<div class="skinarch-adr-card-meta"><span>Freemius ↔ AWS</span><span class="skinarch-adr-status">Coming soon</span></div>
+<h2 class="skinarch-adr-card-title">Commerce Integration</h2>
+<p>Purchases, webhook authentication, licence registration, idempotency and refunds.</p>
 <span class="skinarch-adr-card-link">Read technical workflow <span aria-hidden="true">→</span></span>
 </a>
 <a class="skinarch-adr-card skinarch-adr-blue" href="/en/documentation/ad-skin-tool-license-workflow-paid/">

@@ -12,7 +12,7 @@ showToc: true
 TocOpen: true
 ShowReadingTime: false
 ShowPostNavLinks: false
-workflow_number: 2
+workflow_number: 1
 ---
 
 {{< architecture-navigation "workflow" >}}
