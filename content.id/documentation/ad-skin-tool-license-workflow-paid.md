@@ -142,7 +142,7 @@ Record perangkat tidak dihapus, dan conditional write memastikan bahwa perangkat
 
 ## Penanganan Kegagalan dan Recovery
 
-Dalam proses aktivasi, perubahan data di DynamoDB dilakukan sebelum Lambda meminta KMS menandatangani entitlement. Jika DynamoDB berhasil mencatat aktivasi tetapi KMS mengalami gangguan, customer belum menerima signed entitlement meskipun perangkat sudah tercatat sebagai perangkat aktif. Ketika customer mencoba kembali, Lambda mengenali perangkat yang sudah aktif dan menerbitkan entitlement tanpa menambah device count.
+Dalam proses aktivasi, perubahan data di DynamoDB dilakukan sebelum Lambda meminta KMS menandatangani entitlement. Jika DynamoDB berhasil mencatat aktivasi tetapi KMS mengalami gangguan, customer tidak akan menerima signed entitlement meskipun perangkat sudah tercatat sebagai perangkat aktif. Ketika customer mencoba kembali, Lambda mengenali perangkat yang sudah aktif dan menerbitkan entitlement tanpa menambah device count.
 
 Mekanisme serupa berlaku pada deaktivasi. Jika transaction berhasil tetapi response tidak diterima client, data lisensi lokal tetap dipertahankan agar customer dapat mencoba kembali. Lambda kemudian mengenali perangkat yang sudah dinonaktifkan dan mengembalikan outcome `LICENSE_ALREADY_DEACTIVATED` tanpa mengurangi device count kembali.
 
