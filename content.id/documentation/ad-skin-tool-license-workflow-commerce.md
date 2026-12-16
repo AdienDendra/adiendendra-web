@@ -116,7 +116,7 @@ CloudWatch mencatat event ID, request ID dan processing outcome yang dapat digun
 
 ## Pengujian di Development
 
-Pengujian menggunakan Freemius Sandbox pada 19 dan 21 November 2026 menunjukkan hasil berikut:
+Pengujian menggunakan Freemius Sandbox menunjukkan hasil berikut:
 
 | Skenario | Hasil Pengujian |
 | --- | --- |
