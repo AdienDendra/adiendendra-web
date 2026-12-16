@@ -116,7 +116,7 @@ CloudWatch logs the event ID, request ID and processing outcome for tracing purp
 
 ## Development Verification
 
-Tests using Freemius Sandbox on 19 and 21 November 2026 produced the following results:
+Tests using Freemius Sandbox produced the following results:
 
 | Scenario | Observed result |
 | --- | --- |
