@@ -142,7 +142,7 @@ The device record is not deleted, and a conditional write ensures that deactivat
 
 ## Failure and Recovery
 
-During activation, DynamoDB is updated before Lambda asks KMS to sign the entitlement. If DynamoDB successfully records the activation but KMS encounters a failure, the customer has not yet received a signed entitlement even though the device is already registered as active. When the customer retries, Lambda recognizes the already active device and issues an entitlement without increasing the device count.
+During activation, DynamoDB is updated before Lambda asks KMS to sign the entitlement. If DynamoDB successfully records the activation but KMS encounters a failure, the customer will not receive a signed entitlement even though the device is already registered as active. When the customer retries, Lambda recognizes the already active device and issues an entitlement without increasing the device count.
 
 A similar mechanism applies to deactivation. If the transaction succeeds but the client does not receive the response, the local licensing data is retained so the customer can retry. Lambda then recognizes the already deactivated device and returns the outcome `LICENSE_ALREADY_DEACTIVATED` without decrementing the device count again.
 
