@@ -67,7 +67,7 @@ I chose resource-level isolation within a single AWS account in the Sydney regio
 
 DEV and PROD each have their own API Gateway, Lambda, DynamoDB, IAM execution role, KMS signing key, SSM parameters and CloudWatch Logs. However, separating resources alone is not enough to establish a security boundary.
 
-For example, if the DEV Lambda configuration accidentally points to the PROD DynamoDB table, Lambda will attempt to access that table. However, the IAM execution role restricts Lambda permissions to resource ARNs that belong to its environment. Because the DEV role has no permission to access the PROD table, the request will be denied as long as no other permission grants that access. This means that the environment configuration determines which resource the application attempts to access, while IAM determines whether that access is permitted.
+For example, if the DEV Lambda configuration accidentally points to the PROD DynamoDB table, Lambda will attempt to access that table. However, the IAM execution role restricts Lambda permissions to resource ARNs that belong to its environment. Since the DEV role does not have permission to access the PROD table, the request will be denied unless another policy grants that access. This means that the environment configuration determines which resource the application attempts to access, while IAM determines whether that access is permitted.
 
 ### Application-level Environment Validation
 
