@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 266" role="img" aria-labelledby="paid-validation-timeline-title">
+  <title id="paid-validation-timeline-title">Paid licence validation timeline with no successful renewal</title>
+  <g class="skinarch-green">
+    <rect class="skinarch-solid" x="32" y="100" width="151.2" height="42" rx="4"/>
+    <text class="skinarch-on-solid" x="107.6" y="126" text-anchor="middle">Paid active</text>
+  </g>
+  <g class="skinarch-orange">
+    <rect class="skinarch-solid" x="183.2" y="100" width="496.8" height="42" rx="4"/>
+    <text class="skinarch-on-solid" x="431.6" y="126" text-anchor="middle">Offline grace if online validation fails</text>
+  </g>
+  <g class="skinarch-red">
+    <rect class="skinarch-solid" x="680" y="100" width="48" height="42" rx="4"/>
+    <path class="skinarch-edge" d="M704 146 V163 H730"/>
+    <text class="skinarch-small" x="730" y="180" text-anchor="end">Blocked</text>
+  </g>
+  <g class="skinarch-neutral">
+    <path class="skinarch-edge" d="M32 82 V150 M183.2 82 V150 M680 82 V150"/>
+    <text class="skinarch-small" x="32" y="31">Activation /</text>
+    <text class="skinarch-small" x="32" y="49">last validation</text>
+    <text class="skinarch-small" x="183.2" y="70" text-anchor="middle">Validation due</text>
+    <text class="skinarch-small" x="680" y="49" text-anchor="end">Hard expiry</text>
+    <text x="32" y="174">Day 0</text>
+    <text x="183.2" y="174" text-anchor="middle">Day 7</text>
+    <text x="680" y="174" text-anchor="end">Day 30</text>
+    <path class="skinarch-edge" d="M32 193 V207 H680 V193"/>
+    <text class="skinarch-bold" x="356" y="232" text-anchor="middle">Maximum offline access: 30 days</text>
+    <text class="skinarch-small" x="356" y="253" text-anchor="middle">From the last successful activation or validation</text>
+  </g>
+</svg>

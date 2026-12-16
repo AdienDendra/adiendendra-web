@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="architecture-svg" viewBox="0 0 760 470" role="img" aria-labelledby="concurrent-activation-title">
+  <title id="concurrent-activation-title">Concurrent device activation: Device B commits first</title>
+  <g class="skinarch-blue">
+    <rect class="skinarch-node" x="190" y="14" width="380" height="78" rx="8"/>
+    <text class="skinarch-title" x="380" y="42" text-anchor="middle">DynamoDB: LICENSE</text>
+    <text x="380" y="68" text-anchor="middle">active_device_count = 1</text>
+  </g>
+  <g class="skinarch-neutral">
+    <path class="skinarch-edge" d="M380 92 V119 H185 V145 M380 119 H575 V145"/>
+    <path class="skinarch-tip" d="M180 138 L185 147 L190 138 Z M570 138 L575 147 L580 138 Z"/>
+  </g>
+  <g class="skinarch-orange">
+    <rect class="skinarch-node" x="15" y="148" width="340" height="95" rx="8"/>
+    <text class="skinarch-title" x="185" y="175" text-anchor="middle">Device B</text>
+    <text x="185" y="201" text-anchor="middle">Expected count = 1</text>
+    <text class="skinarch-small" x="185" y="224" text-anchor="middle">Conditional transaction</text>
+    <rect class="skinarch-node" x="405" y="148" width="340" height="95" rx="8"/>
+    <text class="skinarch-title" x="575" y="175" text-anchor="middle">Device C</text>
+    <text x="575" y="201" text-anchor="middle">Expected count = 1</text>
+    <text class="skinarch-small" x="575" y="224" text-anchor="middle">Conditional transaction</text>
+  </g>
+  <g class="skinarch-green">
+    <path class="skinarch-edge" d="M185 243 V298"/>
+    <path class="skinarch-tip" d="M180 291 L185 300 L190 291 Z"/>
+    <rect class="skinarch-node" x="15" y="302" width="340" height="112" rx="8"/>
+    <text class="skinarch-title" x="185" y="332" text-anchor="middle">Transaction succeeds</text>
+    <text x="185" y="359" text-anchor="middle">Device B: ACTIVE</text>
+    <text x="185" y="384" text-anchor="middle">Device count = 2</text>
+  </g>
+  <g class="skinarch-red">
+    <path class="skinarch-edge" d="M575 243 V298"/>
+    <path class="skinarch-tip" d="M570 291 L575 300 L580 291 Z"/>
+    <rect class="skinarch-node" x="405" y="302" width="340" height="112" rx="8"/>
+    <text class="skinarch-title" x="575" y="332" text-anchor="middle">Transaction rejected</text>
+    <text x="575" y="359" text-anchor="middle">Re-read count = 2</text>
+    <text class="skinarch-bold" x="575" y="384" text-anchor="middle">DEVICE_LIMIT_REACHED</text>
+  </g>
+  <text class="skinarch-small" x="380" y="451" text-anchor="middle">Only one of the two concurrent requests can occupy the remaining slot.</text>
+</svg>
