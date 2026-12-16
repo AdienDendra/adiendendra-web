@@ -1,5 +1,5 @@
 ---
-title: "ADR-005: Separation of Development and Production Environments"
+title: "ADR-005: Development & Production Isolation"
 translationKey: "ad-skin-tool-license-adr-005"
 summary: "Separation of AWS resources, IAM permissions and cryptographic trust between Development and Production, while maintaining artifact parity."
 description: "Separation of AWS resources, IAM permissions and cryptographic trust between Development and Production, while maintaining artifact parity."
