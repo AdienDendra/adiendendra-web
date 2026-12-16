@@ -1,0 +1,40 @@
+{{- $number := int .Page.Params.workflow_number -}}
+{{- $parts := slice "commerce" "trial" "paid" -}}
+{{- $titles := slice "Commerce Integration" "Trial Licensing" "Paid Licensing" -}}
+{{- if or (lt $number 1) (gt $number 3) -}}
+  {{- errorf "Invalid workflow_number at %s (expected 1 to 3)" .Position -}}
+{{- end -}}
+{{- $indexPage := .Page.Site.GetPage "/documentation/ad-skin-tool-license-workflow" -}}
+{{- if not $indexPage -}}
+  {{- errorf "Missing workflow index for language %s at %s" .Page.Language.Lang .Position -}}
+{{- end -}}
+{{- $indexURL := $indexPage.RelPermalink -}}
+{{- $indexLabel := "Kembali ke Technical Workflow" -}}
+{{- if eq .Page.Language.Lang "en" -}}
+  {{- $indexLabel = "Back to Technical Workflow" -}}
+{{- end -}}
+{{- $prevURL := $indexURL -}}
+{{- $prevLabel := $indexLabel -}}
+{{- $nextURL := $indexURL -}}
+{{- $nextLabel := $indexLabel -}}
+{{- if gt $number 1 -}}
+  {{- $prev := int (sub $number 2) -}}
+  {{- with .Page.Site.GetPage (printf "/documentation/ad-skin-tool-license-workflow-%s" (index $parts $prev)) -}}
+    {{- if not .Draft -}}
+      {{- $prevURL = .RelPermalink -}}
+      {{- $prevLabel = index $titles $prev -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if lt $number 3 -}}
+  {{- with .Page.Site.GetPage (printf "/documentation/ad-skin-tool-license-workflow-%s" (index $parts $number)) -}}
+    {{- if not .Draft -}}
+      {{- $nextURL = .RelPermalink -}}
+      {{- $nextLabel = index $titles $number -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<nav class="skinarch-adr-pager" aria-label="Technical workflow navigation">
+  <a class="skinarch-adr-pager-prev" href="{{ $prevURL }}"><span aria-hidden="true">←</span> {{ $prevLabel }}</a>
+  <a class="skinarch-adr-pager-next" href="{{ $nextURL }}">{{ $nextLabel }} <span aria-hidden="true">→</span></a>
+</nav>
