@@ -4,7 +4,7 @@ translationKey: "ad-skin-tool-license-workflow-commerce"
 summary: "Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund."
 description: "Alur pembelian, webhook authentication, pencatatan lisensi, idempotency dan refund."
 date: 2026-12-16T23:06:42+11:00
-lastmod: 2026-12-16T23:06:42+11:00
+lastmod: 2026-12-16T23:25:53+11:00
 tags: ["maya", "ad-skin-tool", "lisensi", "arsitektur"]
 categories: ["documentation"]
 comments: true
@@ -21,7 +21,7 @@ workflow_number: 2
 
 ## Purchase Event
 
-Ketika customer menekan tombol **Buy License**, AD Skin Tool membuka halaman checkout Freemius melalui browser. Seluruh proses pembayaran berlangsung di Freemius tanpa melibatkan AWS secara langsung.
+Ketika customer menekan tombol **Buy License**, AD Skin Tool membuka halaman checkout Freemius melalui browser, sehingga seluruh proses pembayaran berlangsung di Freemius tanpa melibatkan AWS secara langsung.
 
 Setelah pembayaran berhasil, Freemius menerbitkan license key kepada customer dan mengirimkan webhook dengan event `payment.created` ke endpoint:
 
@@ -33,11 +33,7 @@ API Gateway menerima request tersebut dan meneruskannya ke Lambda. Informasi yan
 
 ## Webhook Authentication
 
-Sebelum memproses informasi pembelian, Lambda perlu memastikan bahwa request tersebut berasal dari pihak yang memiliki webhook signing secret.
-
-Freemius menggunakan Product Secret Key untuk menghasilkan HMAC-SHA256 berdasarkan raw request body. Hasilnya disertakan pada HTTP header `x-signature`.
-
-Lambda mengambil secret yang sama dari SSM Parameter Store, kemudian melakukan perhitungan HMAC-SHA256 terhadap request body yang diterima.
+Sebelum memproses informasi pembelian, Lambda perlu memastikan bahwa request tersebut berasal dari pihak yang memiliki webhook signing secret. Freemius menggunakan Product Secret Key untuk menghasilkan HMAC-SHA256 berdasarkan raw request body, kemudian menyertakan hasilnya pada HTTP header `x-signature`. Sedangkan Lambda mengambil secret yang sama dari SSM Parameter Store untuk melakukan perhitungan HMAC-SHA256 terhadap request body yang diterima.
 
 ```python
 expected_digest = hmac.digest(
@@ -53,34 +49,28 @@ if not hmac.compare_digest(
     raise InvalidWebhookSignatureError()
 ```
 
-Jika kedua digest identik, Lambda melanjutkan proses dengan membaca JSON payload. Sebaliknya, jika signature tidak valid, request ditolak sebelum mengakses data lisensi di DynamoDB maupun Freemius API.
+Jika kedua digest identik, Lambda melanjutkan proses dengan membaca JSON payload, sedangkan request dengan signature yang tidak valid akan ditolak sebelum Lambda mengakses data lisensi di DynamoDB maupun Freemius API.
 
 ## Environment Verification
 
-Development dan Production memiliki webhook endpoint masing-masing. Namun, keduanya dapat menerima event dari produk Freemius yang sama.
-
-Lambda membedakan transaksi berdasarkan payment environment yang terdapat pada webhook yang telah diverifikasi.
+Development dan Production memiliki webhook endpoint masing-masing, tetapi keduanya dapat menerima event dari produk Freemius yang sama. Oleh karena itu, Lambda membedakan transaksi berdasarkan payment environment yang terdapat pada webhook yang telah diverifikasi.
 
 | Payment environment | AWS Environment |
 | --- | --- |
 | `1` (Sandbox) | Development |
 | `0` (Live) | Production |
 
-Sebagai contoh, ketika saya melakukan simulasi pembelian melalui Freemius Sandbox, Production dapat menerima webhook yang sama dengan Development. Production akan mengembalikan HTTP 200 dengan outcome `IGNORED_ENVIRONMENT` tanpa melakukan perubahan terhadap DynamoDB.
+Misalnya, ketika saya melakukan simulasi pembelian melalui Freemius Sandbox, Production dapat menerima webhook yang sama dengan Development. Dalam kondisi tersebut, Production akan mengembalikan HTTP 200 dengan outcome `IGNORED_ENVIRONMENT` tanpa melakukan perubahan terhadap DynamoDB.
 
 ## License Registration
 
-Webhook `payment.created` memberikan referensi license ID yang digunakan Lambda untuk mengambil informasi lisensi melalui Freemius API. Sebelum melakukan request tersebut, Lambda memeriksa apakah event sudah pernah diproses.
-
-Lambda menggunakan API bearer token yang tersimpan di SSM Parameter Store untuk mengakses endpoint Freemius:
+Webhook `payment.created` memberikan referensi license ID yang digunakan Lambda untuk mengambil informasi lisensi melalui Freemius API. Sebelum melakukan request tersebut, Lambda memeriksa apakah event sudah pernah diproses. Untuk mengakses Freemius API, Lambda menggunakan API bearer token yang tersimpan di SSM Parameter Store melalui endpoint berikut:
 
 ```text
 GET /v1/products/{product_id}/licenses/{license_id}.json
 ```
 
-Lambda kemudian memeriksa kesesuaian product ID, plan ID, payment environment dan status lisensi.
-
-Untuk pembelian yang memenuhi ketentuan, license key yang diperoleh dari Freemius diubah menjadi SHA-256 digest sebelum disimpan di DynamoDB.
+Lambda kemudian memeriksa kesesuaian product ID, plan ID, payment environment dan status lisensi. Jika pembelian memenuhi ketentuan tersebut, license key yang diperoleh dari Freemius diubah menjadi SHA-256 digest sebelum disimpan di DynamoDB.
 
 ```python
 key = license_key.strip()
@@ -108,31 +98,19 @@ Setiap pembelian yang berhasil diproses menghasilkan tiga record di DynamoDB.
 
 Ketiga record tersebut ditulis melalui satu operasi `TransactWriteItems`, sehingga seluruh perubahan berhasil secara bersamaan atau tidak ada perubahan sama sekali.
 
-Freemius dapat mengirimkan webhook yang sama lebih dari satu kali. Lambda menggunakan event ID dan informasi transaksi yang tersimpan pada record `WEBHOOK` untuk mengenali duplicate event.
-
-Jika event yang sama sudah berhasil diproses, Lambda mengembalikan HTTP 200 dengan outcome `DUPLICATE` tanpa mencatat pembelian kembali.
-
-Conditional write juga memastikan bahwa dua webhook yang diterima secara bersamaan tidak menyebabkan perubahan data yang tidak konsisten.
+Freemius dapat mengirimkan webhook yang sama lebih dari satu kali. Oleh karena itu, Lambda menggunakan event ID dan informasi transaksi yang tersimpan pada record `WEBHOOK` untuk mengenali duplicate event. Jika event yang sama sudah berhasil diproses, Lambda mengembalikan HTTP 200 dengan outcome `DUPLICATE` tanpa mencatat pembelian kembali. Selain itu, conditional write memastikan bahwa dua webhook yang diterima secara bersamaan tidak menyebabkan perubahan data yang tidak konsisten.
 
 ## Refund and License Revocation
 
-Ketika refund terjadi, Freemius mengirimkan event `payment.refund` melalui endpoint yang sama.
+Ketika refund terjadi, Freemius mengirimkan event `payment.refund` melalui endpoint yang sama. Lambda kemudian menggunakan Freemius API untuk memeriksa hubungan antara transaksi pembelian dan refund, termasuk nilai pembayaran, pajak dan status lisensi. Pemeriksaan ini diperlukan karena tidak semua refund mengakibatkan pencabutan lisensi. Misalnya, Freemius dapat melakukan refund untuk keperluan koreksi pajak tanpa membatalkan lisensi customer.
 
-Lambda menggunakan Freemius API untuk memeriksa hubungan antara transaksi pembelian dan refund, termasuk nilai pembayaran, pajak dan status lisensi.
+Jika full refund dan pembatalan lisensi telah terkonfirmasi, Lambda mengubah status lisensi di DynamoDB menjadi `REVOKED` sekaligus mencatat webhook dalam satu transaction. Apabila webhook pembelian untuk lisensi yang sama baru diterima setelah refund berhasil diproses, status `REVOKED` tetap dipertahankan.
 
-Tidak semua refund mengakibatkan pencabutan lisensi. Sebagai contoh, Freemius dapat melakukan refund untuk keperluan koreksi pajak tanpa membatalkan lisensi customer.
-
-Jika full refund dan pembatalan lisensi telah terkonfirmasi, Lambda mengubah status lisensi di DynamoDB menjadi `REVOKED` sekaligus mencatat webhook dalam satu transaction.
-
-Jika webhook pembelian baru diterima setelah refund berhasil diproses, status `REVOKED` tetap dipertahankan.
-
-Perubahan status tersebut tidak langsung dikirimkan ke Maya Client. Client akan mengetahui bahwa lisensinya telah dicabut ketika melakukan validasi secara online.
+Perubahan status tersebut tidak langsung dikirimkan ke Maya Client, sehingga client baru mengetahui bahwa lisensi telah dicabut ketika melakukan online validation.
 
 ## Failure and Recovery
 
-Jika Freemius API atau DynamoDB mengalami gangguan sebelum transaksi berhasil disimpan, Lambda mengembalikan error response agar pengiriman webhook dapat dicoba kembali.
-
-Apabila transaksi sudah berhasil disimpan tetapi response tidak diterima oleh Freemius, pengiriman ulang webhook akan dikenali sebagai duplicate event.
+Jika Freemius API atau DynamoDB mengalami gangguan sebelum transaksi berhasil disimpan, Lambda mengembalikan error response agar pengiriman webhook dapat dicoba kembali. Namun, apabila transaksi sudah berhasil disimpan tetapi response tidak diterima oleh Freemius, pengiriman ulang webhook akan dikenali sebagai duplicate event.
 
 CloudWatch mencatat event ID, request ID dan processing outcome yang dapat digunakan untuk melakukan tracing tanpa mencatat license key maupun credential yang bersifat sensitif.
 
