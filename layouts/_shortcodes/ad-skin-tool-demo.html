@@ -1,0 +1,62 @@
+{{- $isID := eq .Page.Language.Lang "id" -}}
+{{- $partLabel := cond $isID "Bagian" "Part" -}}
+{{- $playlistLabel := cond $isID "Daftar video demo AD Skin Tool" "AD Skin Tool demo playlist" -}}
+{{- $unavailable := cond $isID "Belum tersedia" "Not yet available" -}}
+{{- $watchPrefix := cond $isID "Tonton" "Watch" -}}
+{{- $watchSuffix := cond $isID "di YouTube" "on YouTube" -}}
+
+{{- /* Fill the video ID and both titles when each part is published. */ -}}
+{{- $videos := slice
+    (dict "id" "QOp-gbWiquk" "en" "Mesh / Skin Context & Joints / Influences" "idTitle" "Mesh / Skin Context & Joints / Influences")
+    (dict "id" "" "en" "" "idTitle" "")
+    (dict "id" "" "en" "" "idTitle" "")
+    (dict "id" "" "en" "" "idTitle" "")
+-}}
+{{- $first := index $videos 0 -}}
+{{- $firstTitle := printf "%s 1: %s" $partLabel (cond $isID $first.idTitle $first.en) -}}
+<div class="product-demo-series" data-product-demo>
+  <h3 class="product-demo-title" data-demo-title aria-live="polite">{{ $firstTitle }}</h3>
+  <div class="product-demo-frame">
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/{{ $first.id }}"
+      title="AD Skin Tool: {{ $firstTitle }}"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+      data-demo-frame>
+    </iframe>
+  </div>
+  <p class="product-demo-watch"><a data-demo-watch href="https://www.youtube.com/watch?v={{ $first.id }}">{{ $watchPrefix }} {{ $partLabel }} 1 {{ $watchSuffix }}</a></p>
+  <div class="product-demo-playlist" role="group" aria-label="{{ $playlistLabel }}">
+    {{- range $index, $video := $videos }}
+      {{- $label := printf "%s %d" $partLabel (add $index 1) -}}
+      {{- $title := cond $isID $video.idTitle $video.en -}}
+      {{- if $video.id }}
+        {{- $heading := printf "%s: %s" $label $title -}}
+        <a class="product-demo-option"
+          href="https://www.youtube.com/watch?v={{ $video.id }}"
+          data-demo-video="{{ $video.id }}"
+          data-demo-heading="{{ $heading }}"
+          data-demo-watch-label="{{ $watchPrefix }} {{ $label }} {{ $watchSuffix }}"
+          {{ if eq $index 0 }}aria-current="true"{{ end }}>
+          <strong class="product-demo-part">{{ $label }}</strong>
+          <span class="product-demo-topic">{{ $title }}</span>
+        </a>
+      {{- else }}
+        <div class="product-demo-option product-demo-option--unavailable" aria-disabled="true">
+          <strong class="product-demo-part">{{ $label }}</strong>
+          <span class="product-demo-topic">{{ $unavailable }}</span>
+        </div>
+      {{- end }}
+    {{- end }}
+  </div>
+</div>
+{{- with resources.Get "js/ad-skin-tool-demo.js" }}
+  {{- if hugo.IsProduction }}
+    {{- with . | minify | fingerprint }}
+      <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+    {{- end }}
+  {{- else }}
+    <script src="{{ .RelPermalink }}" defer></script>
+  {{- end }}
+{{- end }}
