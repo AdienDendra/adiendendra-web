@@ -516,14 +516,63 @@
     border: 1px solid var(--border);
 }
 
-.product-demo-frame {
+/* Demo series panel and single-player playlist */
+.product-demo-series {
+    --demo-panel: #f7f7f8;
+    --demo-panel-border: #dedee1;
+    --demo-option: #ebebed;
+    --demo-active: #fff;
+    --demo-frame: #e3e3e6;
+    --demo-accent: #176d38;
+    --demo-badge: #dff3e5;
     width: 100%;
     max-width: 940px;
+    margin: 0 0 28px;
+    padding: clamp(14px, 2.5vw, 20px);
+    background: var(--demo-panel);
+    border: 1px solid var(--demo-panel-border);
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+[data-theme="dark"] .product-demo-series,
+.dark .product-demo-series {
+    --demo-panel: #1c1c1e;
+    --demo-panel-border: #3d3d40;
+    --demo-option: #2e2e30;
+    --demo-active: #050505;
+    --demo-frame: #161616;
+    --demo-accent: #45c978;
+    --demo-badge: #12321e;
+}
+
+.post-content .product-demo-heading {
+    margin: 0 0 10px;
+    font-size: 20px;
+    line-height: 1.3;
+    scroll-margin-top: 80px;
+}
+
+.post-content .product-demo-intro {
+    margin: 0 0 14px;
+    color: var(--secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.post-content .product-demo-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    scroll-margin-top: 80px;
+}
+
+.product-demo-frame {
+    width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: var(--entry);
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius) + 2px);
+    background: var(--demo-frame);
+    border-radius: 8px;
 }
 
 .product-demo-frame iframe {
@@ -533,99 +582,154 @@
     border: 0;
 }
 
-
-.product-demo-series {
-    width: 100%;
-    max-width: 940px;
-    margin: 0 0 28px;
-}
-
-.post-content .product-demo-title {
-    margin: 20px 0 12px;
-    scroll-margin-top: 80px;
-}
-
-.post-content .product-demo-watch {
-    margin: 10px 0 16px;
-    font-size: 14px;
-}
-
 .product-demo-playlist {
     display: grid;
-    gap: 8px;
-    margin: 0;
+    gap: 10px;
+    margin: 12px 0 0;
 }
 
 .post-content .product-demo-option {
     display: grid;
-    grid-template-columns: minmax(76px, max-content) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 10px;
     align-items: center;
-    min-height: 48px;
-    padding: 10px 14px;
+    width: 100%;
+    min-height: 62px;
+    padding: 11px 14px;
     color: var(--primary);
-    font-size: 15px;
-    line-height: 1.45;
-    text-decoration: none;
-    box-shadow: none;
-    background: var(--entry);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    font: inherit;
+    text-align: left;
+    line-height: 1.35;
+    background: var(--demo-option);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
 }
 
-.post-content a.product-demo-option:hover,
-.post-content a.product-demo-option:focus-visible {
+.post-content .product-demo-option:not(:disabled):hover {
     border-color: var(--secondary);
 }
 
-.post-content a.product-demo-option:focus-visible {
-    outline: 2px solid var(--primary);
+.post-content .product-demo-option:focus-visible {
+    outline: 2px solid var(--demo-accent);
     outline-offset: 2px;
 }
 
-.post-content .product-demo-option[aria-current="true"] {
-    background: var(--tertiary);
-    border-color: var(--secondary);
+.post-content .product-demo-option[aria-pressed="true"] {
+    background: var(--demo-active);
+    border-color: transparent;
+}
+
+.product-demo-option-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
 }
 
 .product-demo-part {
-    display: flex;
-    gap: 8px;
-    align-items: center;
     font-size: 14px;
     font-weight: 700;
-    white-space: nowrap;
-}
-
-.product-demo-part::before {
-    display: block;
-    width: 0;
-    height: 0;
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
-    border-left: 8px solid currentColor;
-    content: "";
+    line-height: 1.3;
 }
 
 .product-demo-topic {
     min-width: 0;
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 400;
     overflow-wrap: anywhere;
 }
 
-.post-content .product-demo-option--unavailable {
+.product-demo-icon {
+    position: relative;
+    display: block;
+    width: 17px;
+    height: 17px;
     color: var(--secondary);
-    background: var(--theme);
 }
 
-.product-demo-option--unavailable .product-demo-part::before {
-    visibility: hidden;
+.product-demo-icon--play {
+    display: grid;
+    place-items: center;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+}
+
+.product-demo-icon--play::before {
+    display: block;
+    width: 0;
+    height: 0;
+    margin-left: 2px;
+    border-top: 3.5px solid transparent;
+    border-bottom: 3.5px solid transparent;
+    border-left: 5px solid currentColor;
+    content: "";
+}
+
+.product-demo-icon--pending::before {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 11px;
+    height: 9px;
+    border: 1.3px solid currentColor;
+    border-radius: 2px;
+    box-sizing: border-box;
+    content: "";
+}
+
+.product-demo-icon--pending::after {
+    position: absolute;
+    top: 5px;
+    right: 0;
+    width: 5px;
+    height: 7px;
+    background: currentColor;
+    clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%);
+    content: "";
+}
+
+.product-demo-option[aria-pressed="true"] .product-demo-icon--play {
+    color: var(--demo-accent);
+}
+
+.product-demo-selected {
+    display: none;
+    padding: 3px 7px;
+    color: var(--demo-accent);
+    background: var(--demo-badge);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.product-demo-option[aria-pressed="true"] .product-demo-selected {
+    display: inline-block;
+}
+
+.post-content .product-demo-option:disabled {
+    color: var(--primary);
+    opacity: 1;
+    cursor: default;
 }
 
 @media (max-width: 480px) {
+    .product-demo-series {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
     .post-content .product-demo-option {
         gap: 8px;
-        padding: 9px 11px;
-        font-size: 14px;
+        min-height: 58px;
+        padding: 9px 10px;
+    }
+
+    .product-demo-topic {
+        font-size: 12px;
     }
 }
 
