@@ -4,12 +4,6 @@
 {{- $unavailable := cond $isID "Belum tersedia" "Not yet available" -}}
 {{- $selected := cond $isID "Dipilih" "Selected" -}}
 {{- $sectionID := cond $isID "video-demo" "product-demo" -}}
-{{- $sectionTitle := cond $isID "Video Demo" "Product Demo" -}}
-{{- $panel := false -}}
-{{- if .IsNamedParams -}}
-  {{- $panel = eq (.Get "panel") "true" -}}
-{{- end -}}
-
 {{- /* Fill the video ID and both titles when each part is published. */ -}}
 {{- $videos := slice
     (dict "id" "QOp-gbWiquk" "en" "Mesh / Skin Context & Joints / Influences" "idTitle" "Mesh / Skin Context & Joints / Influences")
@@ -20,16 +14,6 @@
 {{- $first := index $videos 0 -}}
 {{- $firstTitle := printf "%s 1: %s" $partLabel (cond $isID $first.idTitle $first.en) -}}
 <section class="product-demo-series" data-product-demo aria-labelledby="{{ $sectionID }}">
-  {{- if $panel }}
-    <h2 class="product-demo-heading" id="{{ $sectionID }}">{{ $sectionTitle }}</h2>
-    <div class="product-demo-intro">
-      {{- if $isID }}
-        Seri video ini memperlihatkan workflow utama AD Skin Tool di Maya. Penjelasan lebih lengkap mengenai setiap operasi dapat dilihat di <a href="/id/documentation/ad-skin-tool-tutorial/">dokumentasi AD Skin Tool</a>.
-      {{- else }}
-        This demo series covers the main AD Skin Tool workflows in Maya. Each operation is explained in more detail in the <a href="/en/documentation/ad-skin-tool-tutorial/">AD Skin Tool documentation</a>.
-      {{- end }}
-    </div>
-  {{- end }}
   <h3 class="product-demo-title" data-demo-title aria-live="polite">{{ $firstTitle }}</h3>
   <div class="product-demo-frame">
     <iframe
