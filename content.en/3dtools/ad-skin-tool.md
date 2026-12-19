@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Skin weight editing by region, viewport inspection, and previews for Mirror and Transfer in Autodesk Maya."
 description = "AD Skin Tool for Maya 2023 to 2027. Bind, flood, smooth, inspect, mirror, and transfer skin weights with controls for specific regions and previews."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-19T17:36:43+11:00
+lastmod = 2026-12-19T17:45:42+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -33,19 +33,7 @@ AD Skin Tool brings skin weight editing, influence management, and weight visual
 
 This demo series covers the main AD Skin Tool workflows in Maya. Each operation is explained in more detail in the [AD Skin Tool documentation](/en/documentation/ad-skin-tool-tutorial/).
 
-### Part 1: Mesh / Skin Context & Joints / Influences
-
-<div class="product-demo-frame">
-  <iframe
-    src="https://www.youtube-nocookie.com/embed/QOp-gbWiquk"
-    title="AD Skin Tool Demo Part 1: Mesh / Skin Context &amp; Joints / Influences"
-    loading="lazy"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allowfullscreen>
-  </iframe>
-</div>
-
-[Watch Part 1 on YouTube](https://www.youtube.com/watch?v=QOp-gbWiquk)
+{{< ad-skin-tool-demo >}}
 
 ## Key Workflows
 
