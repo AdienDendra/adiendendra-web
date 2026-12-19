@@ -533,6 +533,102 @@
     border: 0;
 }
 
+
+.product-demo-series {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 0 28px;
+}
+
+.post-content .product-demo-title {
+    margin: 20px 0 12px;
+    scroll-margin-top: 80px;
+}
+
+.post-content .product-demo-watch {
+    margin: 10px 0 16px;
+    font-size: 14px;
+}
+
+.product-demo-playlist {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.post-content .product-demo-option {
+    display: grid;
+    grid-template-columns: minmax(76px, max-content) minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 14px;
+    color: var(--primary);
+    font-size: 15px;
+    line-height: 1.45;
+    text-decoration: none;
+    box-shadow: none;
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.post-content a.product-demo-option:hover,
+.post-content a.product-demo-option:focus-visible {
+    border-color: var(--secondary);
+}
+
+.post-content a.product-demo-option:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.post-content .product-demo-option[aria-current="true"] {
+    background: var(--tertiary);
+    border-color: var(--secondary);
+}
+
+.product-demo-part {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.product-demo-part::before {
+    display: block;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid currentColor;
+    content: "";
+}
+
+.product-demo-topic {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.post-content .product-demo-option--unavailable {
+    color: var(--secondary);
+    background: var(--theme);
+}
+
+.product-demo-option--unavailable .product-demo-part::before {
+    visibility: hidden;
+}
+
+@media (max-width: 480px) {
+    .post-content .product-demo-option {
+        gap: 8px;
+        padding: 9px 11px;
+        font-size: 14px;
+    }
+}
+
 .product-workflow-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
