@@ -4,7 +4,7 @@ translationKey = "ad-skin-tool"
 summary = "Pengeditan skin weight berbasis region, visualisasi viewport, serta workflow Mirror dan Transfer dengan preview untuk Autodesk Maya."
 description = "AD Skin Tool untuk Maya 2023 sampai 2027. Bind, flood, smooth, visualisasi, mirror, dan transfer skin weights dengan kontrol region dan preview."
 date = 2026-08-14T21:09:27+10:00
-lastmod = 2026-12-18T15:41:20+11:00
+lastmod = 2026-12-19T17:36:43+11:00
 
 featured = true
 resource_type = "maya-tool"
@@ -31,19 +31,21 @@ AD Skin Tool menggabungkan pengeditan skin weights, pengelolaan influence, dan v
 
 ## Video Demo
 
-Video berikut memperlihatkan workflow utama AD Skin Tool di Maya. Penjelasan lebih lengkap mengenai setiap operasi dapat dilihat di [dokumentasi AD Skin Tool](/id/documentation/ad-skin-tool-tutorial/).
+Seri video ini memperlihatkan workflow utama AD Skin Tool di Maya. Penjelasan lebih lengkap mengenai setiap operasi dapat dilihat di [dokumentasi AD Skin Tool](/id/documentation/ad-skin-tool-tutorial/).
+
+### Bagian 1: Mesh / Skin Context & Joints / Influences
 
 <div class="product-demo-frame">
   <iframe
-    src="https://www.youtube-nocookie.com/embed/YW-Ko5yevRg"
-    title="Video demo workflow AD Skin Tool"
+    src="https://www.youtube-nocookie.com/embed/QOp-gbWiquk"
+    title="Video Demo AD Skin Tool Bagian 1: Mesh / Skin Context &amp; Joints / Influences"
     loading="lazy"
     referrerpolicy="strict-origin-when-cross-origin"
     allowfullscreen>
   </iframe>
 </div>
 
-[Tonton video demo di YouTube](https://www.youtube.com/watch?v=YW-Ko5yevRg)
+[Tonton Bagian 1 di YouTube](https://www.youtube.com/watch?v=QOp-gbWiquk)
 
 ## Workflow Utama
 
